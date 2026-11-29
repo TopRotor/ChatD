@@ -2,8 +2,13 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>AI Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="mobile-web-app-capable" content="yes">
+
+<title>ChatD</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <link id="hljs-dark" rel="stylesheet"
@@ -228,13 +233,173 @@ body{
 #imgModal img{max-width:95vw;max-height:90vh;display:block;border-radius:8px;}
 #imgModal .close-img{position:absolute;top:-40px;right:0;background:var(--bg-elev);border:0;color:var(--text);font-size:20px;width:32px;height:32px;border-radius:8px;cursor:pointer;line-height:1;}
 
+/* ============================================================
+   МОБИЛЬНАЯ ВЕРСИЯ
+   ============================================================ */
 @media (max-width:700px){
-  #sidebar{position:absolute;height:100%;}
-  #sidebar.hidden{transform:translateX(-100%);}
-  #sidebar:not(.hidden){transform:translateX(0);}
-  #modelSelect{max-width:140px;font-size:12px;}
-  .msg.user-msg .bubble{max-width:90%;}
+  /* Body: реальная высота через visualViewport (JS выставит --vh) */
+  body{
+    height: 100vh;
+    height: 100dvh;
+    height: calc(var(--vh, 1vh) * 100);
+    overscroll-behavior: none;
+  }
+
+  /* --- Sidebar: 85% ширины + тень + overlay --- */
+  #sidebar{
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 85vw;
+    max-width: 320px;
+    box-shadow: 4px 0 24px rgba(0,0,0,.4);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #sidebar.hidden{transform: translateX(-100%);}
+  #sidebar:not(.hidden){transform: translateX(0);}
+
+  /* Overlay под открытым sidebar */
+  body.sidebar-open::after{
+    content:'';
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 25;
+    animation: fadeIn .2s ease;
+  }
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  /* Кнопки в чат-листе — всегда видны */
+  .chat-item{padding:10px 8px;}
+  .chat-item .pin,
+  .chat-item .ren,
+  .chat-item .del{opacity:.6;font-size:15px;padding:0 5px;}
+  .chat-item .del{font-size:18px;}
+  .chat-item .pin:hover,
+  .chat-item .ren:hover,
+  .chat-item .del:hover,
+  .chat-item .pin:active,
+  .chat-item .ren:active,
+  .chat-item .del:active{opacity:1;}
+
+  /* Секции */
+  .chat-section-header{padding:10px 12px 6px;font-size:12px;}
+  .sb-footer{padding:10px calc(10px + env(safe-area-inset-left, 0px)) 14px calc(10px + env(safe-area-inset-left, 0px));}
+  .sb-footer button{padding:10px;font-size:13px;min-height:42px;}
+
+  /* --- Шапка: компактнее, кнопки крупнее --- */
+  #header{
+    padding:6px 8px;
+    gap:4px;
+    min-height:48px;
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    padding-left: calc(8px + env(safe-area-inset-left, 0px));
+    padding-right: calc(8px + env(safe-area-inset-right, 0px));
+  }
+  #toggleSidebar{font-size:22px;padding:8px;min-width:40px;min-height:40px;}
+  .header-btn{padding:8px;min-width:40px;min-height:40px;font-size:18px;}
+  .header-btn.stop{padding:8px 10px;font-size:12px;margin-left:0;min-height:40px;}
+  #modelSelect{max-width:120px;font-size:12px;padding:6px 4px;}
+  #chatTitle{font-size:13px;overflow:hidden;text-overflow:ellipsis;}
+
+  /* --- Сообщения --- */
+  .msg-wrap{padding:0 12px;}
+  .msg{margin-bottom:20px;gap:10px;}
+  .bubble{font-size:15px;line-height:1.65;}
+  .msg.user-msg .bubble{
+    max-width: 88%;
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+
+  /* --- Composer: sticky bottom + safe-area + iOS 16px --- */
+  #composer{
+    position: sticky;
+    bottom: 0;
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    z-index: 10;
+  }
+  .input-box{padding:6px 8px 6px 10px;border-radius:20px;}
+  #inp{
+    font-size: 16px !important;  /* чтобы iOS не зумил */
+    padding: 6px 0;
+    line-height: 1.4;
+  }
+  #attachBtn, #sendBtn{width:38px;height:38px;}
+  #attachBtn{font-size:22px;}
+  #sendBtn{font-size:18px;}
+  .hint{display:none;}
+
+  /* --- Вложения --- */
+  .attach-chip{padding:6px 10px;font-size:13px;}
+  .attach-chip.img img{width:64px;height:64px;}
+  .msg-files .attach-chip.img img{width:56px;height:56px;}
+
+  /* --- Код-блоки --- */
+  .code-block{margin:10px -4px;}
+  .code-actions button{padding:6px 10px;font-size:12px;min-height:32px;}
+  .bubble pre{font-size:12px;padding:10px 12px;}
+  .bubble pre code{font-size:12px;}
+
+  /* --- Таблицы: horizontal scroll --- */
+  .bubble table{font-size:13px;}
+  .bubble th,.bubble td{padding:6px 10px;}
+
+  /* --- Модалки --- */
+  .modal{padding:8px;}
+  .modal-content{max-width:100%;padding:16px;border-radius:10px;max-height:92vh;}
+  .modal-btns{gap:6px;}
+  .modal-btns button{padding:12px 14px;font-size:15px;flex:1;}
+  .modal-content input,
+  .modal-content select,
+  .modal-content textarea{font-size:16px;}  /* не зумит iOS */
+
+  /* --- Кнопка «вниз»: выше композера + палец --- */
+  #scrollDownBtn{
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    width:44px;height:44px;
+    font-size:18px;
+  }
+
+  /* --- Кнопка Close у модалки изображения --- */
+  #imgModal .close-img{top:-42px;right:8px;width:40px;height:40px;font-size:22px;}
+
+  /* --- Пустое состояние --- */
+  .empty-state h2{font-size:20px;}
+
+  /* --- Fix: убираем hover-эффекты «залипания» на таче --- */
+  @media (hover: none){
+    .chat-item:hover{background: transparent;}
+    .chat-item.active{background: var(--bg-hover);}
+    .code-actions button:hover{background:var(--bg-elev-2);color:var(--text-dim);border-color:var(--border-strong);}
+    .header-btn:hover, #toggleSidebar:hover{background:none;}
+  }
+
+  /* --- Touch-friendly --- */
+  button, a, .chat-item, .code-actions button, .attach-chip{
+    touch-action: manipulation;
+  }
+  button, .chat-item, .code-actions, .chat-section-header{
+    user-select: none;
+    -webkit-user-select: none;
+  }
 }
+
+/* --- Очень узкие экраны (<400px) --- */
+@media (max-width:400px){
+  #modelSelect{max-width:90px;font-size:11px;padding:4px;}
+  .header-btn{padding:6px;min-width:36px;min-height:36px;font-size:16px;}
+  .header-btn.stop{font-size:11px;padding:6px 8px;min-width:auto;}
+  #toggleSidebar{min-width:36px;min-height:36px;padding:6px;}
+  .msg.user-msg .bubble{max-width:92%;}
+  .bubble{font-size:14px;}
+  .msg.user-msg .bubble{font-size:14px;}
+}
+
 .load-more-bar{
   display:flex;
   justify-content:center;
@@ -465,9 +630,11 @@ const $messages = $('messages'), $chatList = $('chatList'), $inp = $('inp'),
    ============================================================ */
 let folderHandle = null;
 let lastFileWrite = 0;
-let writeCooldown = 500;
-let backupEveryN = 10;
+let writeCooldown = 1500;          // ← было 500, стало 1500
+let backupEveryN = 20;             // ← было 10, стало 20 (меньше мусорных backup)
 let writeCount = 0;
+let writeInProgress = false;       // ← флаг, чтобы не наслаивать записи
+let pendingWrite = false;          // ← если пришёл saveState во время записи
 const INDEX_FILE = 'chat_session_index.json';
 const CHAT_FILE_EXT = '.json';
 const LEGACY_FILE_NAME = 'ai-chats.json';
@@ -477,6 +644,9 @@ const hasFolderAPI = 'showDirectoryPicker' in window;
 
 /* Набор чатов, помеченных как изменённые */
 let dirtyChatIds = new Set();
+/* ID чатов, которые надо удалить из папки */
+let pendingDeletions = new Set();
+
 
 async function openIdb(){
   return new Promise((res, rej) => {
@@ -593,16 +763,38 @@ async function setupFolder(handle){
       const missing = [];
       for(const meta of indexArr){
         try {
-          const fh = await handle.getFileHandle(meta.id + CHAT_FILE_EXT);
+          /* ═══ НОВОЕ: смотрим в подпапку для deepseek ═══ */
+          let readDir = handle;
+          if(meta.source === 'deepseek'){
+            try {
+              readDir = await handle.getDirectoryHandle('deepseek');
+            } catch(_){
+              readDir = handle; // нет подпапки — пробуем корень (миграция со старого формата)
+            }
+          }
+          /* ════════════════════════════════════════════════ */
+
+          const fh = await readDir.getFileHandle(meta.id + CHAT_FILE_EXT);
           const file = await fh.getFile();
           const text = await file.text();
           const chat = JSON.parse(text);
           if(!chat.source) chat.source = meta.source || 'local';
           loadedChats.push(chat);
         } catch(e){
-          missing.push(meta.id);
+          /* fallback: попробуем в корне, если не нашли в подпапке */
+          try {
+            const fh = await handle.getFileHandle(meta.id + CHAT_FILE_EXT);
+            const file = await fh.getFile();
+            const text = await file.text();
+            const chat = JSON.parse(text);
+            if(!chat.source) chat.source = meta.source || 'local';
+            loadedChats.push(chat);
+          } catch(_){
+            missing.push(meta.id);
+          }
         }
       }
+
       if(loadedChats.length){
         state.chats = loadedChats;
         state.activeId = loadedChats[0] && loadedChats[0].id;
@@ -623,9 +815,17 @@ async function setupFolder(handle){
 
 async function writeToFolder(){
   if(!folderHandle) return;
+  if(writeInProgress){          // ← не даём параллельным записям испортить файлы
+    pendingWrite = true;
+    return;
+  }
   const now = Date.now();
-  if(now - lastFileWrite < writeCooldown) return;
+  if(now - lastFileWrite < writeCooldown){
+    pendingWrite = true;
+    return;
+  }
   lastFileWrite = now;
+  writeInProgress = true;
 
   try {
     if(!await verifyPermission(folderHandle, true)){
@@ -633,25 +833,57 @@ async function writeToFolder(){
       return;
     }
 
+    /* ---- Удаления ---- */
+       /* ---- Удаления ---- */
+    for(const delId of pendingDeletions){
+      try { await folderHandle.removeEntry(delId + CHAT_FILE_EXT); }
+      catch(_){}
+      /* ещё попробуем в подпапке deepseek/ */
+      try {
+        const dsDir = await folderHandle.getDirectoryHandle('deepseek');
+        await dsDir.removeEntry(delId + CHAT_FILE_EXT);
+      } catch(_){}
+    }
+    pendingDeletions.clear();
+
     /* ---- Записываем изменённые чаты ---- */
     const idsToWrite = Array.from(dirtyChatIds);
+    dirtyChatIds.clear();              // ← очищаем СРАЗУ, чтобы новые saveState() не затирались
+
     for(const chatId of idsToWrite){
       const chat = state.chats.find(c => c.id === chatId);
       if(!chat){
+        /* Чат удалён — удаляем файл из его папки (и из корня, и из deepseek) */
         try { await folderHandle.removeEntry(chatId + CHAT_FILE_EXT); } catch(_){}
+        try {
+          const dsDir = await folderHandle.getDirectoryHandle('deepseek');
+          await dsDir.removeEntry(chatId + CHAT_FILE_EXT);
+        } catch(_){}
         continue;
       }
       try {
+        /* Выбираем папку по source */
+        let targetDir = folderHandle;
+        if(chat.source === 'deepseek'){
+          try {
+            targetDir = await folderHandle.getDirectoryHandle('deepseek', { create: true });
+          } catch(e){
+            console.warn('Не создать подпапку deepseek:', e);
+            targetDir = folderHandle;
+          }
+        }
         const fileName = chatId + CHAT_FILE_EXT;
-        const fileHandle = await folderHandle.getFileHandle(fileName, { create: true });
+        const fileHandle = await targetDir.getFileHandle(fileName, { create: true });
         const writable = await fileHandle.createWritable();
         await writable.write(JSON.stringify(chat, null, 2));
         await writable.close();
       } catch(e){
         console.warn('Не записан чат', chatId, e);
+        dirtyChatIds.add(chatId);      // ← на ошибку — вернуть в очередь
       }
     }
-    dirtyChatIds.clear();
+
+
 
     /* ---- Индекс ---- */
     const index = state.chats.map(c => ({
@@ -681,6 +913,13 @@ async function writeToFolder(){
       alert('Не удалось сохранить в папку.\n\n' +
             'Возможно, файлы открыты в другой программе.\n' +
             'Закройте их и попробуйте снова.');
+    }
+  } finally {
+    writeInProgress = false;
+    if(pendingWrite){
+      pendingWrite = false;
+      /* откладываем следующий проход */
+      setTimeout(writeToFolder, writeCooldown);
     }
   }
 }
@@ -779,32 +1018,30 @@ function createChat(render){
 }
 
 function deleteChat(id){
-  dirtyChatIds.add(id);
+  /* НЕ добавляем в dirtyChatIds — только в pendingDeletions */
+  pendingDeletions.add(id);
   state.chats = state.chats.filter(c => c.id !== id);
   if(state.activeId === id){
     state.activeId = state.chats[0] ? state.chats[0].id : null;
     if(!state.activeId) createChat(false);
   }
   saveState();
-  if(folderHandle){
-    (async () => {
-      try {
-        await folderHandle.removeEntry(id + CHAT_FILE_EXT);
-        console.log('🗑️ Удалён файл:', id + CHAT_FILE_EXT);
-      } catch(_){}
-    })();
-  }
   renderChatList(); renderMessages(); updateHeader();
 }
+
+
 
 function switchChat(id){
   if(isStreaming) return;
   state.activeId = id;
   autoScroll = true;
   saveState(); renderChatList(); renderMessages(); updateHeader();
-  if(window.innerWidth < 700) $sidebar.classList.add('hidden');
-}
+  if(window.innerWidth < 700){
+    $sidebar.classList.add('hidden');
+    document.body.classList.remove('sidebar-open');
+  }
 
+}
 function updateChatTitle(id, source){
   const chat = state.chats.find(c => c.id === id);
   if(!chat || chat.title !== 'Новый чат') return;
@@ -906,11 +1143,16 @@ function saveStateLocal(){
 function saveState(){
   saveStateLocal();
   if(folderHandle){
-    if(state.activeId) dirtyChatIds.add(state.activeId);
+    /* только активный, если он ещё существует */
+    if(state.activeId && state.chats.some(c => c.id === state.activeId)){
+      dirtyChatIds.add(state.activeId);
+    }
     clearTimeout(window._folderWriteTimer);
-    window._folderWriteTimer = setTimeout(writeToFolder, writeCooldown);
+    window._folderWriteTimer = setTimeout(writeToFolder, 1500);
   }
 }
+
+
 
 /* ============================================================
    8. РЕНДЕР СПИСКА (с секциями)
@@ -1907,26 +2149,56 @@ async function importDeepSeekZip(file){
       }
     }
 
-    if(!imported.length){
+       if(!imported.length){
       alert('Не удалось импортировать ни одного чата.\n' +
             'Ошибок: ' + errors.length);
       return;
     }
 
-    imported.forEach(ch => {
+    /* ═══════ НОВОЕ: фильтр дубликатов по id ═══════ */
+    const existingIds = new Set(state.chats.map(c => c.id));
+    const newChats = [];
+    let skipped = 0;
+    for(const ch of imported){
+      if(existingIds.has(ch.id)){
+        skipped++;
+        continue;
+      }
+      newChats.push(ch);
+      existingIds.add(ch.id);  // на случай дублей внутри самого архива
+    }
+    /* ══════════════════════════════════════════════ */
+
+    /* ═══════ НОВОЕ: защита от пустого результата ═══════ */
+    if(!newChats.length){
+      alert('Все ' + imported.length + ' чат(ов) уже есть в приложении.\n\n' +
+            'Импортировать нечего.\n\n' +
+            'Если хотите перезаписать — сначала удалите старые DS-чаты\n' +
+            'или используйте «⬆ Импорт (наш)» с режимом merge.');
+      return;
+    }
+    /* ════════════════════════════════════════════════════ */
+
+    newChats.forEach(ch => {
       state.chats.unshift(ch);
       dirtyChatIds.add(ch.id);
     });
-    if(!state.activeId) state.activeId = imported[0].id;
+    if(!state.activeId) state.activeId = newChats[0].id;
 
     saveState(); renderChatList(); renderMessages(); updateHeader();
 
+    /* ═══════ НОВОЕ: подробный отчёт ═══════ */
     const summary = '✅ Импорт DeepSeek:\n\n' +
-      '  Импортировано: ' + imported.length + '\n' +
+      '  Новых: ' + newChats.length + '\n' +
+      '  Пропущено (уже были): ' + skipped + '\n' +
       '  Ошибок: ' + errors.length + '\n\n' +
-      'Все они в разделе «📥 DeepSeek».';
+      'DS-чаты в разделе «📥 DeepSeek».\n' +
+      'Файлы пишутся в подпапку /deepseek/.';
+    /* ═══════════════════════════════════════════ */
+
     console.log(summary);
     alert(summary);
+
 
   } catch(e){
     console.error('DeepSeek import:', e);
@@ -1951,16 +2223,33 @@ async function importDeepSeekSingleJson(file){
       alert('В файле не найдено чатов DeepSeek.');
       return;
     }
-    if(!confirm('Найдено ' + imported.length + ' чат(ов).\nДобавить?')) return;
+     if(!confirm('Найдено ' + imported.length + ' чат(ов).\nДобавить?')) return;
 
-    imported.forEach(ch => {
+    /* ═══ НОВОЕ: фильтр дубликатов ═══ */
+    const existingIds = new Set(state.chats.map(c => c.id));
+    const newChats = imported.filter(ch => {
+      if(existingIds.has(ch.id)) return false;
+      existingIds.add(ch.id);
+      return true;
+    });
+    const skipped = imported.length - newChats.length;
+    /* ═════════════════════════════════════ */
+
+    if(!newChats.length){
+      alert('Все чаты уже есть. Нечего импортировать.');
+      return;
+    }
+
+    newChats.forEach(ch => {
       state.chats.unshift(ch);
       dirtyChatIds.add(ch.id);
     });
-    if(!state.activeId) state.activeId = imported[0].id;
+    if(!state.activeId) state.activeId = newChats[0].id;
 
     saveState(); renderChatList(); renderMessages(); updateHeader();
-    alert('✅ Импортировано: ' + imported.length);
+    alert('✅ Импортировано: ' + newChats.length +
+          '\nПропущено (уже были): ' + skipped);
+
 
   } catch(e){
     alert('Ошибка: ' + (e.message || e));
@@ -2024,13 +2313,26 @@ async function autoRestoreFolder(folderBtn){
 }
 
 /* Тихая загрузка — без confirm, если чаты из папки весомее локальных */
+/* Тихая загрузка — без confirm, если чаты из папки весомее локальных */
 async function setupFolderSilent(handle){
-  if(!await verifyPermission(handle, true)){
+  /* ═══ Проверка разрешения — БЕЗ повторного "диалога" ═══ */
+  let ok = false;
+  try {
+    ok = (await handle.queryPermission({ mode: 'readwrite' })) === 'granted';
+  } catch(_){}
+
+  /* Если разрешения нет — пробуем запросить (нужен user gesture) */
+  if(!ok){
+    try {
+      ok = (await handle.requestPermission({ mode: 'readwrite' })) === 'granted';
+    } catch(_){}
+  }
+  if(!ok){
     updateFolderStatus('error', 'Нет разрешения');
     return;
   }
 
-  /* Читаем индекс */
+  /* ---- Читаем индекс ---- */
   let indexArr = [];
   try {
     const idxHandle = await handle.getFileHandle(INDEX_FILE);
@@ -2064,18 +2366,43 @@ async function setupFolderSilent(handle){
   if(shouldLoad){
     const loadedChats = [];
     let missing = 0;
+
+    /* ═══ Читаем каждый чат — сначала из подпапки, потом из корня ═══ */
     for(const meta of indexArr){
-      try {
-        const fh = await handle.getFileHandle(meta.id + CHAT_FILE_EXT);
-        const file = await fh.getFile();
-        const text = await file.text();
-        const chat = JSON.parse(text);
-        if(!chat.source) chat.source = meta.source || 'local';
-        loadedChats.push(chat);
-      } catch(e){
+      let loaded = null;
+
+      /* 1. Пытаемся в подпапке deepseek/ (если source === 'deepseek') */
+      if(meta.source === 'deepseek'){
+        try {
+          const dsDir = await handle.getDirectoryHandle('deepseek');
+          const fh = await dsDir.getFileHandle(meta.id + CHAT_FILE_EXT);
+          const file = await fh.getFile();
+          const text = await file.text();
+          const chat = JSON.parse(text);
+          if(!chat.source) chat.source = 'deepseek';
+          loaded = chat;
+        } catch(_){ /* нет в подпапке — попробуем в корне */ }
+      }
+
+      /* 2. Если не нашли — пробуем в корне (для любых чатов) */
+      if(!loaded){
+        try {
+          const fh = await handle.getFileHandle(meta.id + CHAT_FILE_EXT);
+          const file = await fh.getFile();
+          const text = await file.text();
+          const chat = JSON.parse(text);
+          if(!chat.source) chat.source = meta.source || 'local';
+          loaded = chat;
+        } catch(_){ /* не нашли нигде */ }
+      }
+
+      if(loaded){
+        loadedChats.push(loaded);
+      } else {
         missing++;
       }
     }
+
     if(loadedChats.length){
       state.chats = loadedChats;
       state.activeId = loadedChats[0].id;
@@ -2095,6 +2422,125 @@ async function setupFolderSilent(handle){
 
   updateFolderStatus('active', handle.name);
   await writeToFolder();
+}
+
+/* ============================================================
+   МОБИЛЬНАЯ UI: visualViewport + свайп + overlay
+   ============================================================ */
+const isTouchDevice = (function(){
+  return ('ontouchstart' in window) ||
+         (navigator.maxTouchPoints > 0) ||
+         window.matchMedia('(pointer: coarse)').matches;
+})();
+
+function setupMobileUI(){
+
+  /* ---------- 1. visualViewport: реальная высота + клавиатура ---------- */
+  if(window.visualViewport){
+    const vv = window.visualViewport;
+    function applyViewportHeight(){
+      document.documentElement.style.setProperty('--vh', (vv.height * 0.01) + 'px');
+      document.body.style.height = vv.height + 'px';
+      /* При появлении клавиатуры на iOS — плавно прокрутить вниз */
+      if(autoScroll && isNearBottom(120)){
+        requestAnimationFrame(() => {
+          $messages.scrollTop = $messages.scrollHeight;
+        });
+      }
+    }
+    vv.addEventListener('resize', applyViewportHeight);
+    vv.addEventListener('scroll', applyViewportHeight);
+    applyViewportHeight();
+  }
+
+  /* ---------- 2. Обработка открытия/закрытия sidebar ---------- */
+  function syncSidebarClass(){
+    const isHidden = $sidebar.classList.contains('hidden');
+    document.body.classList.toggle('sidebar-open', !isHidden && window.innerWidth <= 700);
+  }
+  /* наблюдение за изменениями */
+  const sidebarObserver = new MutationObserver(syncSidebarClass);
+  sidebarObserver.observe($sidebar, { attributes: true, attributeFilter: ['class'] });
+
+  /* Клик по overlay (вне сайдбара) — закрыть */
+  document.addEventListener('click', (e) => {
+    if(window.innerWidth > 700) return;
+    if($sidebar.classList.contains('hidden')) return;
+    if($sidebar.contains(e.target)) return;
+    if(e.target.closest('#toggleSidebar')) return;
+    $sidebar.classList.add('hidden');
+  });
+
+  /* ---------- 3. Свайпы для открытия/закрытия sidebar ---------- */
+  if(isTouchDevice){
+    let startX = 0, startY = 0, startTime = 0, tracking = false;
+    const EDGE = 25;      // px от края для открытия
+    const SWIPE = 60;     // минимальная длина свайпа
+    const MAX_TIME = 800; // максимальное время свайпа
+
+    document.addEventListener('touchstart', (e) => {
+      if(window.innerWidth > 700) return;
+      if(e.touches.length !== 1) return;
+      const t = e.touches[0];
+      startX = t.clientX;
+      startY = t.clientY;
+      startTime = Date.now();
+      tracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if(!tracking) return;
+      tracking = false;
+      const dt = Date.now() - startTime;
+      if(dt > MAX_TIME) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - startX;
+      const dy = Math.abs(t.clientY - startY);
+      if(dy > Math.abs(dx) + 10) return;  // вертикальный свайп — игнор
+
+      const isHidden = $sidebar.classList.contains('hidden');
+
+      /* Открыть: свайп вправо от левого края */
+      if(isHidden && startX < EDGE && dx > SWIPE){
+        $sidebar.classList.remove('hidden');
+      }
+      /* Закрыть: свайп влево (когда открыт) */
+      else if(!isHidden && dx < -SWIPE){
+        $sidebar.classList.add('hidden');
+      }
+    }, { passive: true });
+
+    /* Закрыть свайпом влево по области сайдбара (внутри) */
+    $sidebar.addEventListener('touchstart', (e) => {
+      if(e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      startTime = Date.now();
+    }, { passive: true });
+
+    $sidebar.addEventListener('touchend', (e) => {
+      const t = e.changedTouches[0];
+      const dx = t.clientX - startX;
+      const dy = Math.abs(t.clientY - startY);
+      if(dy < Math.abs(dx) - 10 && dx < -SWIPE){
+        $sidebar.classList.add('hidden');
+      }
+    }, { passive: true });
+  }
+
+  /* ---------- 4. Enter: на тач-экранах = перенос строки ---------- */
+  if(isTouchDevice){
+    $inp.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){
+        /* не отправляем — даём стандартный перенос строки */
+        /* но если инпут пустой — всё равно дадим обычный ввод */
+      }
+    });
+  }
+  /* Отправка на мобилке — только кнопкой ↑, это удобно и безопасно */
+
+  /* ---------- 5. Тап в любое место = скрытие подсказок (не критично) ---------- */
+  console.log('📱 Mobile UI activated');
 }
 
 /* ============================================================
@@ -2123,8 +2569,19 @@ function init(){
     updateScrollBtn();
   };
 
-  $('toggleSidebar').onclick = function(){ $sidebar.classList.toggle('hidden'); };
-  $('newChat').onclick = function(){ if(!isStreaming) createChat(); };
+  $('toggleSidebar').onclick = function(){
+    $sidebar.classList.toggle('hidden');
+    document.body.classList.toggle(
+      'sidebar-open',
+      !$sidebar.classList.contains('hidden') && window.innerWidth <= 700
+    );
+  };
+  $('newChat').onclick = function(){
+    if(!isStreaming) createChat();
+    /* на мобилке после создания чата закрываем сайдбар */
+    if(window.innerWidth <= 700) $sidebar.classList.add('hidden');
+  };
+
   $('settingsBtn').onclick = openSettings;
   $themeBtn.onclick = toggleTheme;
   $stopBtn.onclick = stopStreaming;
@@ -2181,11 +2638,14 @@ function init(){
     updateSendBtn();
   });
   $inp.addEventListener('keydown', function(e){
+    /* На тач-экране Enter = перенос строки, отправка только кнопкой */
+    if(isTouchDevice) return;
     if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){
       e.preventDefault();
       if(!$sendBtn.disabled) send();
     }
   });
+
   $sendBtn.onclick = send;
 
   $('attachBtn').onclick = function(){ $('fileInput').click(); };
@@ -2236,6 +2696,8 @@ function init(){
       else if($('settingsModal').classList.contains('show')) closeSettings();
     }
   });
+  /* Мобильная адаптация */
+  setupMobileUI();
 
   window.addEventListener('beforeunload', function(e){
     if(isStreaming){ e.preventDefault(); e.returnValue = ''; }
