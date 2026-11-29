@@ -9,17 +9,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 
 <title>ChatD</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
 <link id="hljs-dark" rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link id="hljs-light" rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css"
       disabled>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/13.0.2/markdown-it.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/13.0.2/markdown-it.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
 <style>
 :root[data-theme="dark"]{
   --bg:#1a1a1a;--bg-sidebar:#151515;--bg-elev:#262626;--bg-elev-2:#333333;
@@ -50,19 +53,16 @@ body{
 ::-webkit-scrollbar-thumb:hover{background:var(--scrollbar-hover);background-clip:padding-box;}
 *{scrollbar-color:var(--scrollbar) transparent;scrollbar-width:thin;}
 
-/* ---------- Иконки (SVG) ---------- */
 .icon{width:16px;height:16px;flex-shrink:0;vertical-align:middle;display:inline-block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .icon-lg{width:20px;height:20px;}
 .icon-sm{width:14px;height:14px;}
 
-/* ---------- Sidebar ---------- */
 #sidebar{width:260px;background:var(--bg-sidebar);display:flex;flex-direction:column;border-right:1px solid var(--border);transition:transform .25s ease;z-index:30;}
 #sidebar.hidden{transform:translateX(-100%);position:absolute;height:100%;}
 #sidebar .top{padding:10px;display:flex;flex-direction:column;gap:6px;}
 .sb-btn{width:100%;padding:10px 12px;background:var(--accent);color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;text-align:left;transition:background .15s;display:flex;align-items:center;gap:8px;}
 .sb-btn:hover{background:var(--accent-hover);}
 
-/* Панель массовых действий */
 .bulk-bar{display:none;padding:8px 10px;gap:6px;border-bottom:1px solid var(--border);background:var(--bg-sidebar);align-items:center;flex-wrap:wrap;}
 .bulk-bar.visible{display:flex;}
 .bulk-bar .count{font-size:12px;color:var(--text-dim);flex:1;min-width:0;}
@@ -89,14 +89,12 @@ body{
 .chat-item .del:hover{opacity:1;color:var(--danger);}
 .chat-item.pinned .pin{opacity:1;color:var(--accent);}
 
-/* Чекбокс в элементе чата (показывается в режиме выбора) */
 .chat-item .cb,
 .chat-item .cb-spacer{width:18px;height:18px;flex-shrink:0;display:none;}
 .chat-select-mode .chat-item .cb{display:flex;align-items:center;justify-content:center;}
 .chat-select-mode .chat-item .pin,
 .chat-select-mode .chat-item .ren,
 .chat-select-mode .chat-item .del{display:none;}
-/* Круглые чекбоксы — режим мультивыбора */
 .chat-item .cb input{
   -webkit-appearance:none;
   appearance:none;
@@ -108,13 +106,8 @@ body{
   position:relative;
   transition:border-color .15s,background .15s;
 }
-.chat-item .cb input:hover{
-  border-color:var(--accent);
-}
-.chat-item .cb input:checked{
-  background:var(--accent);
-  border-color:var(--accent);
-}
+.chat-item .cb input:hover{border-color:var(--accent);}
+.chat-item .cb input:checked{background:var(--accent);border-color:var(--accent);}
 .chat-item .cb input:checked::after{
   content:'';
   position:absolute;
@@ -124,11 +117,8 @@ body{
   border-width:0 2px 2px 0;
   transform:translate(-50%,-60%) rotate(45deg);
 }
-
-
 .rename-input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--accent);border-radius:6px;color:var(--text);padding:2px 6px;font-size:13px;font-family:inherit;outline:none;}
 
-/* Секции */
 .chat-section{margin-bottom:8px;}
 .chat-section-header{display:flex;align-items:center;gap:6px;padding:8px 10px 4px;font-size:11px;font-weight:600;color:var(--text-mute);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;user-select:none;transition:color .15s;}
 .chat-section-header:hover{color:var(--text-dim);}
@@ -140,14 +130,12 @@ body{
 .chat-item[data-source="deepseek"] .source-badge{background:rgba(77,107,254,.15);color:var(--accent);border:1px solid rgba(77,107,254,.3);}
 .chat-item[data-source="local"] .source-badge{display:none;}
 
-/* ---------- Нижняя строка: «⋯» + статус ---------- */
 .sb-footer{position:relative;padding:0;border-top:1px solid var(--border);display:flex;align-items:center;gap:0;}
 .sb-footer .more-btn{flex-shrink:0;width:40px;height:40px;background:none;border:0;color:var(--text-dim);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;}
 .sb-footer .more-btn:hover{background:var(--bg-elev);color:var(--text);}
 .sb-footer .more-btn.active{background:var(--bg-elev);color:var(--text);}
 .sb-footer .more-btn svg{width:18px;height:18px;}
 
-/* Всплывающее меню */
 .sb-menu{position:absolute;bottom:100%;left:6px;margin-bottom:4px;background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:10px;box-shadow:var(--shadow);min-width:200px;padding:4px;display:none;flex-direction:column;gap:1px;z-index:40;}
 .sb-menu.show{display:flex;}
 .sb-menu button{width:100%;background:none;border:0;color:var(--text);padding:9px 12px;border-radius:6px;cursor:pointer;font-size:13px;text-align:left;display:flex;align-items:center;gap:10px;white-space:nowrap;transition:background .1s;}
@@ -157,16 +145,13 @@ body{
 .sb-menu button svg{width:14px;height:14px;flex-shrink:0;}
 .sb-menu-divider{height:1px;background:var(--border);margin:4px 2px;}
 
-/* Статус папки — занимает оставшееся место */
 .sb-footer .folder-status{flex:1;min-width:0;padding:6px 10px;font-size:11px;color:var(--text-mute);background:transparent;border:0;display:flex;align-items:center;gap:6px;}
 .sb-footer .folder-status .dot{width:8px;height:8px;border-radius:50%;background:#888;flex-shrink:0;}
 .sb-footer .folder-status.active .dot{background:var(--success);}
 .sb-footer .folder-status.error .dot{background:var(--danger);}
+.sb-footer .folder-status.pending .dot{background:var(--accent);}
 .sb-footer .folder-status .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-
-
-/* ---------- Main ---------- */
 #main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;}
 #header{padding:8px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--bg);flex-shrink:0;min-height:52px;}
 #toggleSidebar,.header-btn{background:none;border:0;color:var(--text);font-size:18px;cursor:pointer;padding:6px 8px;border-radius:8px;line-height:1;transition:background .15s;display:inline-flex;align-items:center;justify-content:center;}
@@ -177,7 +162,6 @@ body{
 #modelSelect:hover{background:var(--bg-elev);}
 #chatTitle{flex:1;font-size:14px;color:var(--text);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-/* Баланс / затраты */
 #balanceBox{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;font-size:12px;color:var(--text-dim);background:var(--bg-elev);border:1px solid var(--border);cursor:pointer;flex-shrink:0;white-space:nowrap;transition:background .15s;}
 #balanceBox:hover{background:var(--bg-elev-2);}
 #balanceBox .lbl{color:var(--text-mute);}
@@ -202,10 +186,8 @@ body{
 .msg.user-msg .bubble a{color:#fff;text-decoration:underline;}
 .msg.user-msg .bubble code{background:rgba(255,255,255,.2);color:#fff;}
 
-/* Метаданные ответа (токены / стоимость) */
 .msg-meta{margin-top:6px;font-size:11px;color:var(--text-mute);font-variant-numeric:tabular-nums;display:flex;gap:10px;flex-wrap:wrap;}
 
-/* ---------- Markdown ---------- */
 .bubble p{margin:0 0 12px;}
 .bubble p:last-child{margin-bottom:0;}
 .bubble h1,.bubble h2,.bubble h3,.bubble h4,.bubble h5,.bubble h6{margin:20px 0 10px;line-height:1.3;font-weight:600;color:var(--text);}
@@ -225,9 +207,9 @@ body{
 .bubble a:hover{text-decoration:underline;}
 .bubble code{background:var(--bg-code-inline);padding:2px 6px;border-radius:5px;font-size:.9em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
 
-/* Code block — sticky шапка, на мобилке сжимаем и скроллим */
-.code-block{margin:14px 0;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-code);overflow:visible;position:relative;max-width:100%;}
-.code-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:var(--bg-elev);border-bottom:1px solid var(--border-strong);border-radius:10px 10px 0 0;font-size:12px;color:var(--text-dim);gap:8px;}
+/* ═══ КОДОВЫЙ БЛОК — правка из блока 3 ═══ */
+.code-block{margin:14px 0;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-code);overflow:hidden;position:relative;max-width:100%;}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:var(--bg-elev);border-bottom:1px solid var(--border-strong);font-size:12px;color:var(--text-dim);gap:8px;}
 .code-lang{font-family:ui-monospace,Menlo,consolas,monospace;text-transform:lowercase;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;}
 .code-actions{display:flex;gap:4px;flex-shrink:0;}
 .code-actions button{background:var(--bg-elev-2);border:1px solid var(--border-strong);color:var(--text-dim);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:500;line-height:1.4;transition:background .15s,color .15s,border-color .15s;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
@@ -236,17 +218,31 @@ body{
 .bubble pre code{background:none;padding:0;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;display:block;}
 .bubble pre code.hljs{background:transparent !important;padding:0 !important;}
 
+/* Плавающая кнопка копирования — прилипает к правому краю блока кода */
+.code-block .code-actions{
+  position:absolute;
+  top:6px;
+  right:8px;
+  z-index:3;
+  background:var(--bg-elev);
+  border-radius:8px;
+  padding:2px;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);
+  opacity:.85;
+  transition:opacity .15s;
+}
+.code-block:hover .code-actions,
+.code-block:focus-within .code-actions{opacity:1;}
+
 .bubble table{border-collapse:collapse;margin:12px 0;font-size:14px;width:auto;border-radius:8px;overflow:hidden;max-width:100%;display:block;overflow-x:auto;}
 .bubble th,.bubble td{border:1px solid var(--border-strong);padding:8px 14px;text-align:left;}
 .bubble th{background:var(--bg-elev);font-weight:600;}
 .bubble tr:nth-child(even) td{background:var(--bg-elev);}
 .bubble img{max-width:100%;border-radius:8px;margin:8px 0;}
 
-/* Empty state */
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-mute);gap:10px;padding:20px;text-align:center;}
 .empty-state h2{color:var(--text);margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em;}
 
-/* Composer */
 #composer{padding:8px 12px 14px;max-width:820px;margin:0 auto;width:100%;flex-shrink:0;}
 .input-box{background:var(--bg-elev);border:1px solid var(--border);border-radius:16px;padding:8px 10px 8px 8px;display:flex;align-items:flex-end;gap:6px;transition:border-color .2s;}
 .input-box:focus-within{border-color:var(--accent);}
@@ -262,7 +258,6 @@ body{
 #sendBtn:hover:not(:disabled){background:var(--accent-hover);}
 .hint{text-align:center;font-size:11px;color:var(--text-faint);margin-top:8px;}
 
-/* Индикатор «печатает» */
 .typing{display:inline-flex;align-items:center;gap:4px;color:var(--text-mute);font-size:13px;margin-top:4px;}
 .typing .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:bounce 1.2s infinite;}
 .typing .dot:nth-child(2){animation-delay:.15s;}
@@ -271,7 +266,6 @@ body{
 
 .error{display:inline-block;margin-top:8px;padding:6px 10px;background:rgba(239,107,107,.1);border:1px solid rgba(239,107,107,.3);color:var(--danger);border-radius:8px;font-size:13px;}
 
-/* Вложения */
 .attachments{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding:0 4px;}
 .attach-chip{display:flex;align-items:center;gap:6px;background:var(--bg-elev-2);padding:5px 8px;border-radius:6px;font-size:12px;max-width:240px;color:var(--text);}
 .attach-chip .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -285,13 +279,11 @@ body{
 .msg-files{margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;}
 .msg-files .attach-chip.img img{width:48px;height:48px;}
 
-/* Кнопка «вниз» */
 #scrollDownBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;width:36px;height:36px;border-radius:50%;background:var(--bg-elev-2);border:1px solid var(--border-strong);color:var(--text);cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:var(--shadow);z-index:20;transition:background .15s,transform .15s;}
 #scrollDownBtn svg{width:16px;height:16px;}
 #scrollDownBtn:hover{background:var(--bg-hover);transform:translateX(-50%) translateY(-1px);}
 #scrollDownBtn.show{display:flex;}
 
-/* Модалки */
 .modal{position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;z-index:100;padding:16px;}
 .modal.show{display:flex;}
 .modal-content{background:var(--bg-elev);border-radius:12px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow);color:var(--text);}
@@ -316,3377 +308,1794 @@ body{
 #imgModal img{max-width:95vw;max-height:90vh;display:block;border-radius:8px;}
 #imgModal .close-img{position:absolute;top:-40px;right:0;background:var(--bg-elev);border:0;color:var(--text);font-size:20px;width:32px;height:32px;border-radius:8px;cursor:pointer;line-height:1;}
 
-/* Модалка подтверждения массового удаления */
 #bulkDeleteModal .modal-content{max-width:440px;}
 
-/* ============================================================
-   МОБИЛЬНАЯ ВЕРСИЯ
-   ============================================================ */
-@media (max-width:700px){
-  body{
-    height: 100vh;
-    height: 100dvh;
-    height: calc(var(--vh, 1vh) * 100);
-    overscroll-behavior: none;
-  }
-
-  #sidebar{
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    width: 85vw;
-    max-width: 320px;
-    box-shadow: 4px 0 24px rgba(0,0,0,.4);
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  #sidebar.hidden{transform: translateX(-100%);}
-  #sidebar:not(.hidden){transform: translateX(0);}
-
-  body.sidebar-open::after{
-    content:'';
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 25;
-    animation: fadeIn .2s ease;
-  }
-  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-
-  .chat-item{padding:10px 8px;gap:6px;}
-  .chat-item .pin,
-  .chat-item .ren,
-  .chat-item .del{opacity:.7;padding:4px;}
-  .chat-item .pin:hover,
-  .chat-item .ren:hover,
-  .chat-item .del:hover,
-  .chat-item .pin:active,
-  .chat-item .ren:active,
-  .chat-item .del:active{opacity:1;}
-
-  .chat-section-header{padding:10px 12px 6px;font-size:12px;}
-    .sb-footer{padding-bottom: env(safe-area-inset-bottom, 0px);}
-  .sb-footer .more-btn{width:48px;height:48px;}
-  .sb-footer .more-btn svg{width:20px;height:20px;}
-  .sb-footer .folder-status{padding:10px 12px;font-size:12px;}
-  .sb-menu{min-width:220px;}
-  .sb-menu button{padding:12px 14px;font-size:14px;min-height:44px;}
-  .sb-menu button svg{width:16px;height:16px;}
-
-
-  /* --- Шапка --- */
-  #header{
-    padding:6px 8px;
-    gap:4px;
-    min-height:48px;
-    padding-top: calc(6px + env(safe-area-inset-top, 0px));
-    padding-left: calc(8px + env(safe-area-inset-left, 0px));
-    padding-right: calc(8px + env(safe-area-inset-right, 0px));
-    flex-wrap: nowrap;
-    overflow: hidden;
-  }
-  #toggleSidebar{padding:8px;min-width:40px;min-height:40px;}
-  #toggleSidebar svg{width:22px;height:22px;}
-  .header-btn{padding:8px;min-width:40px;min-height:40px;}
-  .header-btn svg{width:18px;height:18px;}
-
-  #modelSelect{max-width:110px;font-size:12px;padding:6px 4px;}
-  #chatTitle{font-size:13px;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-
-  /* Баланс: компактный, скрываем лейбл, оставляем значение */
-  #balanceBox{padding:4px 8px;font-size:11px;gap:4px;}
-  #balanceBox .lbl{display:none;}
-  #balanceBox .sep{display:none;}
-
-  .msg-wrap{padding:0 12px;}
-  .msg{margin-bottom:20px;gap:10px;}
-  .bubble{font-size:15px;line-height:1.65;}
-  .msg.user-msg .bubble{
-    max-width: 88%;
-    padding: 8px 14px;
-    font-size: 15px;
-  }
-
-  #composer{
-    position: sticky;
-    bottom: 0;
-    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
-    background: var(--bg);
-    border-top: 1px solid var(--border);
-    z-index: 10;
-  }
-  .input-box{padding:6px 8px 6px 6px;border-radius:22px;gap:4px;}
-  #inp{
-    font-size: 16px !important;
-    padding: 6px 2px;
-    line-height: 1.4;
-    min-width: 0;
-  }
-  #attachBtn, #sendBtn{width:38px;height:38px;}
-  #attachBtn svg{width:20px;height:20px;}
-  #sendBtn svg{width:18px;height:18px;}
-  .hint{display:none;}
-
-  .attach-chip{padding:6px 10px;font-size:13px;}
-  .attach-chip.img img{width:64px;height:64px;}
-  .msg-files .attach-chip.img img{width:56px;height:56px;}
-
-  /* --- Code-блоки на мобилке: НЕ растягивают, скролл внутри --- */
-  .bubble{max-width:100%;overflow-wrap:anywhere;}
-  .code-block{
-    margin:10px -4px;
-    max-width:calc(100% + 8px);
-    overflow:hidden;
-  }
-  .code-header{padding:6px 8px;gap:6px;font-size:11px;}
-  .code-lang{font-size:11px;}
-  .code-actions{gap:3px;}
-  .code-actions button{padding:5px 8px;font-size:11px;min-height:28px;}
-  .code-actions button svg{width:12px;height:12px;}
-  .bubble pre{
-    font-size:12px;
-    padding:10px 10px;
-    max-width:100%;
-    overflow-x:auto;
-    overflow-y:hidden;
-    -webkit-overflow-scrolling:touch;
-    overscroll-behavior-x: contain;
-  }
-  .bubble pre code{
-    font-size:12px;
-    white-space:pre;
-    word-break:normal;
-    overflow-wrap:normal;
-  }
-
-  /* Таблицы тоже не должны растягивать */
-  .bubble table{font-size:13px;display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;}
-  .bubble th,.bubble td{padding:6px 10px;}
-
-  .modal{padding:8px;}
-  .modal-content{max-width:100%;padding:16px;border-radius:10px;max-height:92vh;}
-  .modal-btns{gap:6px;}
-  .modal-btns button{padding:12px 14px;font-size:15px;flex:1;}
-  .modal-content input,
-  .modal-content select,
-  .modal-content textarea{font-size:16px;}
-
-  #scrollDownBtn{
-    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-    width:44px;height:44px;
-  }
-  #scrollDownBtn svg{width:18px;height:18px;}
-
-  #imgModal .close-img{top:-42px;right:8px;width:40px;height:40px;font-size:22px;}
-
-  .empty-state h2{font-size:20px;}
-
-  @media (hover: none){
-    .chat-item:hover{background: transparent;}
-    .chat-item.active{background: var(--bg-hover);}
-    .code-actions button:hover{background:var(--bg-elev-2);color:var(--text-dim);border-color:var(--border-strong);}
-    .header-btn:hover, #toggleSidebar:hover{background:none;}
-  }
-
-  button, a, .chat-item, .code-actions button, .attach-chip{
-    touch-action: manipulation;
-  }
-  button, .chat-item, .code-actions, .chat-section-header{
-    user-select: none;
-    -webkit-user-select: none;
-  }
-}
-
-@media (max-width:400px){
-  #modelSelect{max-width:90px;font-size:11px;padding:4px;}
-  .header-btn{padding:6px;min-width:36px;min-height:36px;}
-  #toggleSidebar{min-width:36px;min-height:36px;padding:6px;}
-  .msg.user-msg .bubble{max-width:92%;}
-  .bubble{font-size:14px;}
-  .msg.user-msg .bubble{font-size:14px;}
-  #balanceBox{padding:3px 6px;font-size:10px;}
-}
-
-.load-more-bar{
-  display:flex;
-  justify-content:center;
-  padding:10px 20px;
-}
-.load-more-btn{
-  background:var(--bg-elev);
-  border:1px solid var(--border-strong);
-  color:var(--text-dim);
-  padding:8px 16px;
-  border-radius:8px;
-  cursor:pointer;
-  font-size:13px;
-  transition:background .15s;
-}
+.load-more-bar{display:flex;justify-content:center;padding:10px 20px;}
+.load-more-btn{background:var(--bg-elev);border:1px solid var(--border-strong);color:var(--text-dim);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;transition:background .15s;}
 .load-more-btn:hover{background:var(--bg-elev-2);color:var(--text);}
 
-/* SVG спрайт для иконок — скрыт */
 .icon-sprite{display:none;}
 
-/* ---- Кнопка контекста ---- */
 .ctx-btn{position:relative;display:inline-flex;align-items:center;gap:2px;padding-right:8px !important;}
-.ctx-badge{
-  font-size:10px;font-weight:700;color:var(--accent);
-  background:rgba(77,107,254,.15);
-  padding:1px 5px;border-radius:8px;min-width:16px;text-align:center;
-  line-height:1.4;
-}
-@media (max-width:400px){
-  .ctx-badge{font-size:9px;padding:0 3px;min-width:14px;}
-}
-/* ============================================================
-   Кнопка «Стоп» — над composer, по центру, только во время стрима
-   ============================================================ */
-#stopWrap{
-  display: none;                    /* скрыта по умолчанию */
-  justify-content: center;          /* кнопка по центру */
-  align-items: center;
-  padding: 6px 12px 2px;
-  max-width: 820px;                 /* та же ширина, что у composer */
-  margin: 0 auto;
-  width: 100%;
-}
-#stopWrap.visible{ display: flex; } /* показывается классом .visible */
+.ctx-badge{font-size:10px;font-weight:700;color:var(--accent);background:rgba(77,107,254,.15);padding:1px 5px;border-radius:8px;min-width:16px;text-align:center;line-height:1.4;}
+@media (max-width:400px){.ctx-badge{font-size:9px;padding:0 3px;min-width:14px;}}
 
-#stopBtn{
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: var(--danger);
-  color: #fff;
-  border: 0;
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,.25);
-  transition: background .15s, transform .1s;
-  white-space: nowrap;
-}
-#stopBtn:hover{ background: #e5484d; }
-#stopBtn:active{ transform: scale(.97); }
-#stopBtn svg{ width: 14px; height: 14px; flex-shrink: 0; }
+#stopWrap{display:none;justify-content:center;align-items:center;padding:6px 12px 2px;max-width:820px;margin:0 auto;width:100%;}
+#stopWrap.visible{display:flex;}
+#stopBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--danger);color:#fff;border:0;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:background .15s,transform .1s;white-space:nowrap;}
+#stopBtn:hover{background:#e5484d;}
+#stopBtn:active{transform:scale(.97);}
+#stopBtn svg{width:14px;height:14px;flex-shrink:0;}
 
 @media (max-width:700px){
-  #stopWrap{ padding: 6px 8px 2px; }
-  #stopBtn{
-    padding: 10px 20px;
-    font-size: 14px;
-    min-height: 40px;
-  }
-  #stopBtn svg{ width: 16px; height: 16px; }
+  #sidebar{position:fixed;left:0;top:0;height:100%;transform:translateX(-100%);box-shadow:var(--shadow);width:82vw;}
+  #sidebar:not(.hidden){transform:translateX(0);}
+  #messages{padding:12px 0;}
+  .msg-wrap{padding:0 12px;}
+  .msg{gap:10px;margin-bottom:22px;}
+  .bubble{font-size:15px;line-height:1.7;}
+  .msg.user-msg .bubble{max-width:85%;}
+  .avatar{width:28px;height:28px;}
+  .bubble h1{font-size:21px;}
+  .bubble h2{font-size:18px;}
+  .bubble h3{font-size:16px;}
+  #composer{padding:6px 8px calc(8px + env(safe-area-inset-bottom, 0px));background:var(--bg);border-top:1px solid var(--border);z-index:10;transform:translateZ(0);will-change:transform;}
+  .input-box{border-radius:14px;}
+  #inp{font-size:16px;}
+  #header{padding:6px 8px;min-height:48px;}
+  #chatTitle{font-size:13px;}
+  #modelSelect{max-width:130px;font-size:13px;padding:5px 6px;}
+  #balanceBox{padding:4px 7px;font-size:11px;}
+  #balanceBox .lbl{display:none;}
+  .code-block{margin:10px -4px;max-width:calc(100% + 8px);overflow:hidden;}
+  .code-block .code-actions{top:4px;right:6px;opacity:1;}
+  .code-actions button{padding:6px 10px;font-size:12px;min-height:32px;}
+  .bubble pre{font-size:12px;padding:12px 14px;}
+  .bubble pre code{font-size:12px;}
+  #scrollDownBtn{bottom:88px;}
+  .modal{padding:8px;}
+  .modal-content{padding:16px;}
+  #previewModal .modal-content{height:88vh;}
 }
 
+@media (min-width:701px){
+  #toggleSidebar{display:none;}
+}
+
+.icon-sprite{display:none;}
+
+.code-block pre {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 400px;
+  /* подбери: 400px / 50vh / 60vh */
+}
 
 </style>
 </head>
 <body>
 
-
-<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
-  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
+<svg class="icon-sprite" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-attach" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
-  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M5 3h14l-2 10H7L5 3z"/></symbol>
-  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-check-square" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
-  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
-  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
-
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></symbol>
 </svg>
 
-<div id="sidebar" class="hidden">
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside id="sidebar">
   <div class="top">
-    <button class="sb-btn" id="newChat">
-      <svg class="icon"><use href="#i-plus"/></svg>
+    <button class="sb-btn" id="newChatBtn">
+      <svg class="icon icon-sm"><use href="#i-plus"/></svg>
       <span>Новый чат</span>
     </button>
   </div>
+
   <div class="bulk-bar" id="bulkBar">
-    <span class="count" id="bulkCount">0</span>
-    <button type="button" class="cancel" id="bulkCancel" title="Отменить выбор">
-      <svg class="icon icon-sm"><use href="#i-x"/></svg>
-    </button>
-    <button type="button" class="danger" id="bulkDelete" title="Удалить выбранные">
+    <span class="count" id="bulkCount">0 выбрано</span>
+    <button id="bulkSelectAll">Все</button>
+    <button class="danger" id="bulkDeleteBtn">
       <svg class="icon icon-sm"><use href="#i-trash"/></svg>
-      <span>Удалить</span>
+      Удалить
+    </button>
+    <button class="cancel" id="bulkCancelBtn">
+      <svg class="icon icon-sm"><use href="#i-x"/></svg>
+      Отмена
     </button>
   </div>
+
   <div id="chatList"></div>
+
   <div class="sb-footer">
-    <button class="more-btn" id="moreBtn" title="Меню">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="1"/>
-        <circle cx="12" cy="5" r="1"/>
-        <circle cx="12" cy="19" r="1"/>
-      </svg>
+    <button class="more-btn" id="sbMoreBtn" title="Меню">
+      <svg class="icon"><use href="#i-more"/></svg>
     </button>
-    <div id="folderStatus" class="folder-status">
+
+    <div class="folder-status" id="folderStatus">
       <span class="dot"></span>
-      <span class="name">Папка не выбрана</span>
+      <span class="name" id="folderName">Папка не подключена</span>
     </div>
 
     <div class="sb-menu" id="sbMenu">
-      <button id="selectModeBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Выбрать чаты</span>
+      <button id="menuFolder">
+        <svg class="icon icon-sm"><use href="#i-folder"/></svg>
+        <span id="menuFolderLabel">Подключить папку</span>
+      </button>
+      <button id="menuApiKey">
+        <svg class="icon icon-sm"><use href="#i-key"/></svg>
+        <span>API-ключ</span>
+      </button>
+      <button id="menuTheme">
+        <svg class="icon icon-sm"><use href="#i-moon"/></svg>
+        <span id="menuThemeLabel">Сменить тему</span>
       </button>
       <div class="sb-menu-divider"></div>
-      <button id="folderBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-        <span>Папка</span>
+      <button id="menuExport">
+        <svg class="icon icon-sm"><use href="#i-export"/></svg>
+        <span>Экспорт чатов</span>
       </button>
-      <button id="exportBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-        <span>Экспорт</span>
+      <button id="menuImport">
+        <svg class="icon icon-sm"><use href="#i-import"/></svg>
+        <span>Импорт чатов</span>
       </button>
-      <button id="importBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-        <span>Импорт (наш)</span>
+      <button id="menuImportDS">
+        <svg class="icon icon-sm"><use href="#i-import"/></svg>
+        <span>Импорт DeepSeek (ZIP)</span>
       </button>
-      <button id="importDeepSeekBtn" title="Импорт ZIP из chat.deepseek.com">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-        <span>Импорт DeepSeek</span>
+      <div class="sb-menu-divider"></div>
+      <button id="menuClear" class="danger">
+        <svg class="icon icon-sm"><use href="#i-trash"/></svg>
+        <span>Очистить всё</span>
       </button>
-      <input type="file" id="importFile" accept=".json" hidden>
-      <input type="file" id="importDeepSeekFile" accept=".zip,.json" hidden>
     </div>
   </div>
-</div>
+</aside>
 
-<div id="main">
-  <div id="header">
-    <button id="toggleSidebar">
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<main id="main">
+  <header id="header">
+    <button id="toggleSidebar" title="Меню">
       <svg class="icon icon-lg"><use href="#i-menu"/></svg>
     </button>
-    <select id="modelSelect"></select>
-        <button id="contextBtn" class="header-btn ctx-btn" title="Настройки контекста">
-      <svg class="icon"><use href="#i-sliders"/></svg>
-      <span class="ctx-badge" id="ctxBadge">∞</span>
-    </button>
-
-    <div id="chatTitle">Новый чат</div>
-    <div id="balanceBox" title="Баланс и потрачено за сессию">
-      <svg class="icon icon-sm"><use href="#i-wallet"/></svg>
+    <select id="modelSelect">
+      <option value="deepseek-chat">DeepSeek V3</option>
+      <option value="deepseek-reasoner">DeepSeek R1</option>
+    </select>
+    <div id="chatTitle"></div>
+    <div id="balanceBox" title="Баланс DeepSeek">
       <span class="lbl">Баланс:</span>
       <span class="val" id="balanceVal">—</span>
-      <span class="sep">·</span>
-      <span class="val" id="spentVal">0.00</span>
     </div>
+  </header>
 
-    <button id="themeBtn" class="header-btn"></button>
-    <button id="settingsBtn" class="header-btn">
-      <svg class="icon"><use href="#i-settings"/></svg>
-    </button>
-  </div>
+  <div id="messages"></div>
 
-  <div id="messages">
-    <div class="empty-state">
-      <h2>Чем помочь?</h2>
-      <div>Выбери модель сверху и напиши сообщение</div>
-      <div style="font-size:12px;margin-top:8px;">Если моделей нет — открой настройки и вставь API-ключ</div>
-    </div>
-  </div>
-
-  <button id="scrollDownBtn" title="Вниз">
-    <svg class="icon"><use href="#i-arrow-down"/></svg>
+  <button id="scrollDownBtn" title="К последнему">
+    <svg class="icon"><use href="#i-down"/></svg>
   </button>
 
   <div id="stopWrap">
-    <button id="stopBtn" type="button">
+    <button id="stopBtn">
       <svg class="icon icon-sm"><use href="#i-stop"/></svg>
-      <span>Остановить</span>
+      Остановить
     </button>
   </div>
 
-
   <div id="composer">
-
+    <div class="attachments" id="attachPreview"></div>
     <div class="input-box">
-      <button id="attachBtn" title="Прикрепить файл или изображение">
-        <svg class="icon"><use href="#i-plus"/></svg>
+      <button id="attachBtn" title="Прикрепить файл">
+        <svg class="icon"><use href="#i-attach"/></svg>
       </button>
-      <input type="file" id="fileInput" multiple hidden
-             accept=".txt,.md,.csv,.json,.py,.js,.ts,.html,.htm,.css,.xml,.yaml,.yml,.log,.pdf,.docx,image/png,image/jpeg,image/webp,image/gif">
-      <textarea id="inp" rows="1" placeholder="Сообщение..."></textarea>
+      <textarea id="inp" rows="1" placeholder="Спросите что-нибудь..."></textarea>
       <button id="sendBtn" disabled title="Отправить">
-        <svg class="icon"><use href="#i-arrow-up"/></svg>
+        <svg class="icon"><use href="#i-send"/></svg>
       </button>
     </div>
-    <div id="attachPreview" class="attachments"></div>
-    <div class="hint">Enter — отправить · Shift+Enter — перенос · Данные в браузере</div>
+    <div class="hint">Enter — отправить, Shift+Enter — новая строка</div>
   </div>
-</div>
-<div id="contextModal" class="modal">
-  <div class="modal-content">
-    <h3>Контекст запроса</h3>
-    <p>Чем меньше — тем дешевле и быстрее, но модель хуже помнит диалог.</p>
+</main>
 
-    <label>Профиль</label>
-    <select id="ctxMode">
-      <option value="min">Минимум — только последний вопрос</option>
-      <option value="normal">Средний — последние 6 сообщений</option>
-      <option value="coder">Кодер — 10 сообщений + файлы</option>
-      <option value="full">Полный — вся история</option>
-      <option value="custom">Свой…</option>
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+<!-- Настройки API -->
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+    <h3>Настройки API</h3>
+    <label>DeepSeek API Key</label>
+    <input type="password" id="apiKeyInput" placeholder="sk-..." autocomplete="off">
+    <label>Модель по умолчанию</label>
+    <select id="defaultModelInput">
+      <option value="deepseek-chat">DeepSeek V3</option>
+      <option value="deepseek-reasoner">DeepSeek R1</option>
     </select>
-
-    <div id="ctxCustom" style="display:none">
-      <label>Глубина (сообщений)</label>
-      <input id="ctxDepth" type="number" min="1" max="200" value="10">
-    </div>
-
-    <label style="margin-top:14px;display:flex;align-items:center;gap:8px;">
-      <input type="checkbox" id="ctxTrimFiles" style="width:auto;margin:0;">
-      <span>Обрезать старые файлы до 500 символов</span>
-    </label>
-    <label style="display:flex;align-items:center;gap:8px;">
-      <input type="checkbox" id="ctxDropImages" style="width:auto;margin:0;">
-      <span>Не отправлять старые картинки</span>
-    </label>
-    <label style="display:flex;align-items:center;gap:8px;">
-      <input type="checkbox" id="ctxShowUsage" style="width:auto;margin:0;">
-      <span>Показывать токены и стоимость под ответом</span>
-    </label>
-
-    <div style="margin-top:14px;padding:10px;background:var(--bg-elev-2);border-radius:8px;font-size:12px;color:var(--text-dim);line-height:1.6;">
-      <div>📊 В чате: <b id="ctxStats">—</b></div>
-      <div>💡 Будет отправлено: <b id="ctxEstimate">—</b></div>
-    </div>
-
     <div class="modal-btns">
-      <button onclick="closeContext()">Отмена</button>
-      <button class="primary" onclick="saveContext()">Применить</button>
+      <button id="settingsCancel">Отмена</button>
+      <button class="primary" id="settingsSave">Сохранить</button>
     </div>
   </div>
 </div>
 
-<div id="settingsModal" class="modal">
+<!-- Подтверждение -->
+<div class="modal" id="confirmModal">
   <div class="modal-content">
-    <h3>Настройки</h3>
-    <p>Ключ хранится только в этом браузере (localStorage).</p>
-    <label>Пресет</label>
-    <select id="cfgPreset">
-      <option value="">— выбрать —</option>
-      <option value="deepseek">DeepSeek</option>
-      <option value="openrouter">OpenRouter</option>
-      <option value="custom">Custom (OpenAI-совместимый)</option>
-    </select>
-    <label>Base URL</label>
-    <input id="cfgUrl" placeholder="https://api.deepseek.com/v1">
-    <label>API Key</label>
-    <input id="cfgKey" type="password" placeholder="sk-...">
-    <label>Модели (через запятую)</label>
-    <input id="cfgModels" placeholder="deepseek-chat, deepseek-reasoner">
-    <label>Цены (за 1M токенов, для подсчёта затрат) — необязательно</label>
-    <input id="cfgPrices" placeholder="prompt:0.28,completion:0.42">
+    <h3 id="confirmTitle">Подтверждение</h3>
+    <p id="confirmText"></p>
     <div class="modal-btns">
-      <button onclick="closeSettings()">Отмена</button>
-      <button class="primary" onclick="saveSettings()">Сохранить</button>
+      <button id="confirmCancel">Отмена</button>
+      <button class="danger" id="confirmOk">Удалить</button>
     </div>
   </div>
 </div>
 
-<div id="deleteModal" class="modal">
+<!-- Массовое удаление -->
+<div class="modal" id="bulkDeleteModal">
   <div class="modal-content">
-    <h3>Удалить чат?</h3>
-    <p id="deleteText">Это действие нельзя отменить.</p>
+    <h3>Удалить выбранные чаты?</h3>
+    <p id="bulkDeleteText">Будут удалены выбранные чаты. Это действие нельзя отменить.</p>
     <div class="modal-btns">
-      <button onclick="closeDelete()">Отмена</button>
-      <button class="danger" id="confirmDelete">Удалить</button>
+      <button id="bulkDeleteCancel">Отмена</button>
+      <button class="danger" id="bulkDeleteConfirm">Удалить</button>
     </div>
   </div>
 </div>
 
-<div id="bulkDeleteModal" class="modal">
-  <div class="modal-content">
-    <h3>Удалить выбранные?</h3>
-    <p id="bulkDeleteText">—</p>
-    <div class="modal-btns">
-      <button onclick="closeBulkDelete()">Отмена</button>
-      <button class="danger" id="confirmBulkDelete">Удалить</button>
-    </div>
-  </div>
-</div>
-
-<div id="previewModal" class="modal">
+<!-- Просмотр файла -->
+<div class="modal" id="previewModal">
   <div class="modal-content">
     <div class="preview-head">
-      <span class="fname" id="previewName">preview</span>
-      <label><input type="checkbox" id="allowJs"> JS</label>
-      <button id="reloadPreview" title="Перезагрузить">
-        <svg class="icon icon-sm"><use href="#i-refresh"/></svg>
-      </button>
-      <button onclick="closePreview()">×</button>
+      <span class="fname" id="previewName"></span>
+      <label>
+        <input type="checkbox" id="previewRaw">
+        Показать исходник
+      </label>
+      <button id="previewClose">Закрыть</button>
     </div>
-    <iframe id="previewFrame" sandbox=""></iframe>
+    <iframe id="previewFrame" sandbox="allow-same-origin allow-scripts"></iframe>
   </div>
 </div>
 
-<div id="imgModal" class="modal">
+<!-- Просмотр картинки -->
+<div class="modal" id="imgModal">
   <div class="modal-content">
-    <button class="close-img" onclick="closeImg()">×</button>
-    <img id="imgModalPic" alt="">
+    <button class="close-img" id="imgClose">×</button>
+    <img id="imgPreview" alt="preview">
   </div>
 </div>
-
 
 <script>
 'use strict';
-/* ============================================================
-   0. КОНСТАНТЫ
-   ============================================================ */
-const DEFAULTS = {
-  apiUrl:'https://api.deepseek.com/v1',
-  apiKey:'',
-  models:['deepseek-chat','deepseek-reasoner'],
-  prices:{} // { modelName: { prompt: 0.28, completion: 0.42 } } за 1M токенов
+
+// ═══════════════════ КОНСТАНТЫ ═══════════════════
+const API_URL = 'https://api.deepseek.com/chat/completions';
+const BALANCE_URL = 'https://api.deepseek.com/user/balance';
+const LS_KEY = 'chatd_api_key';
+const LS_THEME = 'chatd_theme';
+const LS_MODEL = 'chatd_default_model';
+const LS_THINKING = 'chatd_show_thinking';
+const LS_CTX = 'chatd_ctx_count';
+const LS_DRAFT = 'chatd_draft';
+const LS_HAS_SELECTED = 'chatd_has_selected';
+
+const DB_NAME = 'chatd_db';
+const DB_VERSION = 1;
+const STORE_META = 'meta';
+const STORE_CHATS = 'chats';
+const STORE_MESSAGES = 'messages';
+const STORE_FILES = 'files';
+
+const PAGE_SIZE = 20;
+const DEFAULT_CTX = 20;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const TEXT_EXT = /\.(txt|md|markdown|json|js|ts|jsx|tsx|py|java|c|cpp|h|hpp|cs|go|rs|rb|php|html|htm|css|scss|sass|less|xml|yaml|yml|toml|ini|cfg|conf|sh|bash|zsh|ps1|bat|cmd|sql|log|csv|tsv|env|gitignore|dockerfile|makefile|r|swift|kt|scala|dart|lua|pl|vue|svelte|astro)$/i;
+const IMG_EXT = /\.(png|jpg|jpeg|gif|webp|bmp|svg)$/i;
+
+// ═══════════════════ STATE ═══════════════════
+const state = {
+  chats: [],
+  currentChatId: null,
+  messages: [],
+  attachments: [],
+  selectedChatIds: new Set(),
+  selectMode: false,
+  loading: false,
+  abortController: null,
+  folderHandle: null,
+  folderStatus: 'idle',
+  hasSelected: false,
+  collapsedSections: new Set(),
+  currentModel: 'deepseek-chat',
+  showThinking: false,
+  ctxCount: DEFAULT_CTX,
+  pendingDeleteChatId: null,
+  renderedCount: 0,
+  allMessagesCache: [],
 };
 
-const PRESETS = {
-  deepseek:{ url:'https://api.deepseek.com/v1', models:['deepseek-chat','deepseek-reasoner'] },
-  openrouter:{ url:'https://openrouter.ai/api/v1', models:[
-    'deepseek/deepseek-chat-v3.1','anthropic/claude-sonnet-4.5','anthropic/claude-haiku-4.5',
-    'google/gemini-2.5-flash','google/gemini-2.5-pro','openai/gpt-5-mini','openai/gpt-5','x-ai/grok-code-fast-1'
-  ]},
-  custom:{ url:'', models:[] }
-};
-const CFG_KEY='ai_config_v2', LS_KEY='ai_chats_v2', THEME_KEY='ai_theme_v1';
-const MAX_FILE_CHARS=100000, MAX_IMAGE_BYTES=5*1024*1024;
-const NO_VISION_MODELS = /^deepseek-/i;
-
-/* ============================================================
-   1. MARKDOWN-IT + DOMPURIFY
-   ============================================================ */
-const md = window.markdownit({
-  html: true, linkify: true, breaks: false,
-  highlight: function (str, lang) {
-    if (lang && hljs.getLanguage(lang)) {
-      try {
-        return '<pre class="hljs"><code class="hljs language-' + lang + '">'
-          + hljs.highlight(str, { language: lang, ignoreIllegals: true }).value
-          + '</code></pre>';
-      } catch (__) {}
-    }
-    return '<pre class="hljs"><code class="hljs">' + md.utils.escapeHtml(str) + '</code></pre>';
-  }
-});
-
-const defaultFence = md.renderer.rules.fence ||
-  function(tokens, idx, options, env, self){ return self.renderToken(tokens, idx, options); };
-
-md.renderer.rules.fence = function (tokens, idx, options, env, self) {
-  const token = tokens[idx];
-  const info = token.info ? md.utils.unescapeAll(token.info).trim() : '';
-  const lang = info.split(/\s+/g)[0].toLowerCase();
-  const isHtml = lang === 'html' || lang === 'htm';
-  const label = lang || 'code';
-  let html = defaultFence(tokens, idx, options, env, self);
-  html = html.replace(/\n$/, '');
-  let actions = '<div class="code-actions">'
-    + '<button data-act="copy" title="Копировать">'
-    + '<svg class="icon icon-sm"><use href="#i-copy"/></svg>'
-    + '<span>Copy</span></button>';
-  if (isHtml){
-    actions += '<button data-act="preview" title="Предпросмотр">'
-      + '<svg class="icon icon-sm"><use href="#i-eye"/></svg>'
-      + '<span>Preview</span></button>';
-  }
-  actions += '</div>';
-  const header = '<div class="code-header"><span class="code-lang">'
-    + escapeHtml(label) + '</span>' + actions + '</div>';
-  return '<div class="code-block">' + header + html + '</div>';
-};
-
-
-function escapeHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// ═══════════════════ IDB ═══════════════════
+let _db = null;
+function openDB() {
+  if (_db) return Promise.resolve(_db);
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META, { keyPath: 'key' });
+      if (!db.objectStoreNames.contains(STORE_CHATS)) db.createObjectStore(STORE_CHATS, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains(STORE_MESSAGES)) {
+        const s = db.createObjectStore(STORE_MESSAGES, { keyPath: 'id' });
+        s.createIndex('chatId', 'chatId', { unique: false });
+        s.createIndex('chatId_ts', ['chatId', 'timestamp'], { unique: false });
+      }
+      if (!db.objectStoreNames.contains(STORE_FILES)) db.createObjectStore(STORE_FILES, { keyPath: 'id' });
+    };
+    req.onsuccess = () => { _db = req.result; resolve(_db); };
+    req.onerror = () => reject(req.error);
+  });
 }
-function renderMarkdownSafe(text){
-  if(!text) return '';
-  try {
-    const raw = md.render(String(text));
-    return DOMPurify.sanitize(raw, { ADD_ATTR: ['target','data-act','rel'], ADD_TAGS: ['button'] });
-  } catch(e){
-    console.warn('markdown-it:', e);
-    return '<pre>' + escapeHtml(text) + '</pre>';
-  }
-}
-function lazyHighlightAllIn(_root){ /* no-op */ }
-/* ============================================================
-   2. КОНФИГ
-   ============================================================ */
-function loadConfig(){
-  try {
-    const c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
-    if(c && typeof c === 'object') return Object.assign({}, DEFAULTS, c);
-  } catch(e){}
-  return Object.assign({}, DEFAULTS);
-}
-function saveConfigToLS(c){ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
-
-/* ============================================================
-   3. СОСТОЯНИЕ
-   ============================================================ */
-let CONFIG = loadConfig();
-let state = { chats:[], activeId:null };
-let isStreaming = false;
-let pendingFiles = [];
-let currentAbort = null;
-let autoScroll = true;
-let scrollBtnEl = null;
-let deleteTargetId = null;
-let bulkDeleteIds = null;
-let selectMode = false;
-let selectedChatIds = new Set();
-let sessionSpent = 0; // суммарные затраты в текущей сессии (USD)
-let currentBalance = null; // последний известный баланс (USD) или null
-
-
-const $ = id => document.getElementById(id);
-const $messages = $('messages'), $chatList = $('chatList'), $inp = $('inp'),
-      $sendBtn = $('sendBtn'), $modelSelect = $('modelSelect'),
-      $chatTitle = $('chatTitle'), $sidebar = $('sidebar'),
-      $stopBtn = $('stopBtn'), $themeBtn = $('themeBtn');
-
-/* ============================================================
-   4. FILE SYSTEM ACCESS API — папка (объявлено ДО saveState!)
-   ============================================================ */
-let folderHandle = null;
-let lastFileWrite = 0;
-let writeCooldown = 1500;          // ← было 500, стало 1500
-let backupEveryN = 20;             // ← было 10, стало 20 (меньше мусорных backup)
-let writeCount = 0;
-let writeInProgress = false;       // ← флаг, чтобы не наслаивать записи
-let pendingWrite = false;          // ← если пришёл saveState во время записи
-const INDEX_FILE = 'chat_session_index.json';
-const CHAT_FILE_EXT = '.json';
-const LEGACY_FILE_NAME = 'ai-chats.json';
-const IDB_NAME = 'chat-folder-handle';
-const IDB_STORE = 'handles';
-const hasFolderAPI = 'showDirectoryPicker' in window;
-
-/* Набор чатов, помеченных как изменённые */
-let dirtyChatIds = new Set();
-/* ID чатов, которые надо удалить из папки */
-let pendingDeletions = new Set();
-
-
-async function openIdb(){
+async function idbGet(store, key) {
+  const db = await openDB();
   return new Promise((res, rej) => {
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = () => {
-      if(!req.result.objectStoreNames.contains(IDB_STORE)){
-        req.result.createObjectStore(IDB_STORE);
-      }
-    };
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
+    const r = db.transaction(store, 'readonly').objectStore(store).get(key);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
   });
 }
-async function saveHandleToIdb(handle){
-  try {
-    const db = await openIdb();
-    const tx = db.transaction(IDB_STORE, 'readwrite');
-    tx.objectStore(IDB_STORE).put(handle, 'folder');
-    return new Promise((res) => { tx.oncomplete = res; });
-  } catch(e){ console.warn('IDB save:', e); }
-}
-async function loadHandleFromIdb(){
-  try {
-    const db = await openIdb();
-    const tx = db.transaction(IDB_STORE, 'readonly');
-    const req = tx.objectStore(IDB_STORE).get('folder');
-    return new Promise((res) => {
-      req.onsuccess = () => res(req.result || null);
-      req.onerror = () => res(null);
-    });
-  } catch(e){ return null; }
-}
-async function verifyPermission(handle, write){
-  const opts = { mode: write ? 'readwrite' : 'read' };
-  if(await handle.queryPermission(opts) === 'granted') return true;
-  if(await handle.requestPermission(opts) === 'granted') return true;
-  return false;
-}
-
-async function chooseFolder(){
-  if(!hasFolderAPI){
-    alert('Ваш браузер не поддерживает File System Access API.\n\n' +
-          'Работает в Chrome / Edge / Opera.\n\n' +
-          'Используйте «⬇ Экспорт» / «⬆ Импорт».');
-    return;
-  }
-  try {
-    let handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-    folderHandle = handle;
-    await saveHandleToIdb(handle);
-    await setupFolder(handle);
-  } catch(e){
-    if(e.name === 'AbortError') return;
-    console.error('Папка:', e);
-    alert('Ошибка выбора папки: ' + e.message);
-  }
-}
-
-async function setupFolder(handle){
-  if(!await verifyPermission(handle, true)){
-    updateFolderStatus('error', 'Нет разрешения');
-    return;
-  }
-
-  /* ═══ Хелпер: подставить дефолт context ═══ */
-  function withCtx(chat){
-    if(chat.context) return chat;
-    chat.context = {
-      mode: 'normal', depth: 6,
-      trimFiles: true, dropImages: true, showUsage: true
-    };
-    return chat;
-  }
-  /* ═══════════════════════════════════════════ */
-
-  /* ---- Legacy ai-chats.json ---- */
-  try {
-    const legacyHandle = await handle.getFileHandle(LEGACY_FILE_NAME);
-    const legacyFile = await legacyHandle.getFile();
-    if(legacyFile.size > 0){
-      const text = await legacyFile.text();
-      const parsed = JSON.parse(text);
-      if(parsed && Array.isArray(parsed.chats) && parsed.chats.length){
-        const migrate = confirm(
-          'Найден файл старого формата:\n  ' + LEGACY_FILE_NAME + '\n' +
-          '  Чат(ов): ' + parsed.chats.length + '\n\n' +
-          'Перенести их в новый формат (индекс + отдельные файлы)?\n\n' +
-          'ОК — перенести\nОтмена — пропустить'
-        );
-        if(migrate){
-          state.chats = parsed.chats
-            .map(c => ({ ...c, source: c.source || 'local' }))
-            .map(withCtx);                     /* ← НОВОЕ */
-          state.activeId = parsed.activeId || (state.chats[0] && state.chats[0].id);
-          state.chats.forEach(c => dirtyChatIds.add(c.id));
-          renderChatList(); renderMessages(); updateHeader(); updateContextBtn();
-          await writeToFolder();
-          alert('✅ Миграция завершена: ' + parsed.chats.length + ' чат(ов).');
-          return;
-        }
-      }
-    }
-  } catch(_) { /* файла нет */ }
-
-  /* ---- Читаем индекс ---- */
-  let indexArr = [];
-  try {
-    const idxHandle = await handle.getFileHandle(INDEX_FILE);
-    const idxFile = await idxHandle.getFile();
-    if(idxFile.size > 0){
-      const idxText = await idxFile.text();
-      indexArr = JSON.parse(idxText);
-      if(!Array.isArray(indexArr)) indexArr = [];
-    }
-  } catch(_) {}
-
-  if(indexArr.length > 0){
-    const load = confirm(
-      'В папке найден индекс чатов:\n' +
-      '  Чат(ов): ' + indexArr.length + '\n\n' +
-      'Загрузить?\n\n' +
-      'ОК — заменить текущие\n' +
-      'Отмена — оставить текущие, файлы перезапишутся'
-    );
-    if(load){
-      const loadedChats = [];
-      const missing = [];
-      for(const meta of indexArr){
-        try {
-          let readDir = handle;
-          if(meta.source === 'deepseek'){
-            try {
-              readDir = await handle.getDirectoryHandle('deepseek');
-            } catch(_){
-              readDir = handle;
-            }
-          }
-          const fh = await readDir.getFileHandle(meta.id + CHAT_FILE_EXT);
-          const file = await fh.getFile();
-          const text = await file.text();
-          const chat = JSON.parse(text);
-          if(!chat.source) chat.source = meta.source || 'local';
-          loadedChats.push(withCtx(chat));     /* ← НОВОЕ */
-        } catch(e){
-          try {
-            const fh = await handle.getFileHandle(meta.id + CHAT_FILE_EXT);
-            const file = await fh.getFile();
-            const text = await file.text();
-            const chat = JSON.parse(text);
-            if(!chat.source) chat.source = meta.source || 'local';
-            loadedChats.push(withCtx(chat));   /* ← НОВОЕ */
-          } catch(_){
-            missing.push(meta.id);
-          }
-        }
-      }
-
-      if(loadedChats.length){
-        state.chats = loadedChats;
-        state.activeId = loadedChats[0] && loadedChats[0].id;
-        renderChatList(); renderMessages(); updateHeader(); updateContextBtn();
-        console.log('✅ Загружено чатов:', loadedChats.length, 'из', indexArr.length);
-        if(missing.length) console.warn('⚠️ Отсутствуют:', missing.length);
-      } else {
-        alert('Не удалось загрузить ни один чат.\n\n' +
-              'Проверьте, что файлы <id>.json лежат в папке.');
-      }
-    }
-  }
-
-  updateFolderStatus('active', handle.name);
-  await writeToFolder();
-  console.log('✅ Папка подключена:', handle.name);
-}
-
-async function writeToFolder(){
-  if(!folderHandle) return;
-  if(writeInProgress){
-    pendingWrite = true;
-    return;
-  }
-  const now = Date.now();
-  if(now - lastFileWrite < writeCooldown){
-    pendingWrite = true;
-    return;
-  }
-  lastFileWrite = now;
-  writeInProgress = true;
-
-  try {
-    if(!await verifyPermission(folderHandle, true)){
-      updateFolderStatus('error', 'Нет разрешения');
-      return;
-    }
-
-    /* ═══ НОВОЕ: папка ещё на диске? ═══ */
-    try {
-      await folderHandle.getFileHandle(INDEX_FILE);
-    } catch(err) {
-      if(err.name === 'NotFoundError' || err.name === 'TypeMismatchError'){
-        console.warn('Папка удалена — отключаю автосохранение');
-        folderHandle = null;
-        updateFolderStatus('', 'Папка удалена');
-        try {
-          const db = await openIdb();
-          const tx = db.transaction(IDB_STORE, 'readwrite');
-          tx.objectStore(IDB_STORE).delete('folder');
-          await new Promise(r => { tx.oncomplete = r; });
-        } catch(_){}
-        return;
-      }
-    }
-    /* ═══════════════════════════════════ */
-
-    /* ---- Удаления ---- */
-    for(const delId of pendingDeletions){
-      try { await folderHandle.removeEntry(delId + CHAT_FILE_EXT); }
-      catch(_){}
-      /* ещё попробуем в подпапке deepseek/ */
-      try {
-        const dsDir = await folderHandle.getDirectoryHandle('deepseek');
-        await dsDir.removeEntry(delId + CHAT_FILE_EXT);
-      } catch(_){}
-    }
-    pendingDeletions.clear();
-
-    /* ---- Записываем изменённые чаты ---- */
-    const idsToWrite = Array.from(dirtyChatIds);
-    dirtyChatIds.clear();
-
-    for(const chatId of idsToWrite){
-      const chat = state.chats.find(c => c.id === chatId);
-      if(!chat){
-        /* Чат удалён — удаляем файл из его папки (и из корня, и из deepseek) */
-        try { await folderHandle.removeEntry(chatId + CHAT_FILE_EXT); } catch(_){}
-        try {
-          const dsDir = await folderHandle.getDirectoryHandle('deepseek');
-          await dsDir.removeEntry(chatId + CHAT_FILE_EXT);
-        } catch(_){}
-        continue;
-      }
-      try {
-        /* Выбираем папку по source */
-        let targetDir = folderHandle;
-        if(chat.source === 'deepseek'){
-          try {
-            targetDir = await folderHandle.getDirectoryHandle('deepseek', { create: true });
-          } catch(e){
-            console.warn('Не создать подпапку deepseek:', e);
-            targetDir = folderHandle;
-          }
-        }
-        const fileName = chatId + CHAT_FILE_EXT;
-        const fileHandle = await targetDir.getFileHandle(fileName, { create: true });
-        const writable = await fileHandle.createWritable();
-        await writable.write(JSON.stringify(chat, null, 2));
-        await writable.close();
-      } catch(e){
-        console.warn('Не записан чат', chatId, e);
-        dirtyChatIds.add(chatId);
-      }
-    }
-
-    /* ---- Индекс ---- */
-    const index = state.chats.map(c => ({
-      id: c.id,
-      title: c.title,
-      pinned: !!c.pinned,
-      message_count: Array.isArray(c.messages) ? c.messages.length : 0,
-      inserted_at: c.createdAt ? new Date(c.createdAt).toISOString() : new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      source: c.source || 'local'
-    }));
-
-    const indexHandle = await folderHandle.getFileHandle(INDEX_FILE, { create: true });
-    const indexWritable = await indexHandle.createWritable();
-    await indexWritable.write(JSON.stringify(index, null, 2));
-    await indexWritable.close();
-
-    updateFolderStatus('active', folderHandle.name);
-
-    writeCount++;
-    if(writeCount % backupEveryN === 0){ await makeBackup(); }
-
-  } catch(e){
-    console.error('Запись в папку:', e);
-    updateFolderStatus('error', 'Ошибка записи');
-    if(e && e.name === 'NotAllowedError'){
-      alert('Не удалось сохранить в папку.\n\n' +
-            'Возможно, файлы открыты в другой программе.\n' +
-            'Закройте их и попробуйте снова.');
-    }
-  } finally {
-    writeInProgress = false;
-    if(pendingWrite && folderHandle){   // ← добавили проверку folderHandle
-      pendingWrite = false;
-      setTimeout(writeToFolder, writeCooldown);
-    } else {
-      pendingWrite = false;             // ← сброс, если папки нет
-    }
-  }
-
-}
-
-async function makeBackup(){
-  if(!folderHandle) return;
-  try {
-    const idxHandle = await folderHandle.getFileHandle(INDEX_FILE);
-    const idxFile = await idxHandle.getFile();
-    const idxText = await idxFile.text();
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    const backupName = 'chat_session_index.backup-' + stamp + '.json';
-    const backupHandle = await folderHandle.getFileHandle(backupName, { create: true });
-    const writable = await backupHandle.createWritable();
-    await writable.write(idxText);
-    await writable.close();
-    console.log('💾 Бэкап индекса:', backupName);
-  } catch(e){ console.warn('Бэкап:', e); }
-}
-
-function updateFolderStatus(stateStr, name){
-  const el = document.getElementById('folderStatus');
-  if(!el) return;
-  el.className = 'folder-status' + (stateStr ? ' ' + stateStr : '');
-  const nameEl = el.querySelector('.name');
-  if(stateStr === 'active'){
-    nameEl.textContent = name || 'папка';
-    el.title = 'Автосохранение: ' + name;
-  } else if(stateStr === 'error'){
-    nameEl.textContent = name || 'Ошибка папки';
-    el.title = name || 'Ошибка';
-  } else {
-    nameEl.textContent = 'Папка не выбрана';
-    el.title = 'Откройте меню ⋯ чтобы выбрать папку';
-  }
-}
-
-/* ============================================================
-   5. ТЕМА
-   ============================================================ */
-function applyTheme(theme){
-  document.documentElement.setAttribute('data-theme', theme);
-  $themeBtn.innerHTML = theme === 'dark'
-    ? '<svg class="icon"><use href="#i-moon"/></svg>'
-    : '<svg class="icon"><use href="#i-sun"/></svg>';
-  localStorage.setItem(THEME_KEY, theme);
-  const d = document.getElementById('hljs-dark');
-  const l = document.getElementById('hljs-light');
-  if(d) d.disabled = theme !== 'dark';
-  if(l) l.disabled = theme !== 'light';
-}
-
-function toggleTheme(){
-  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-  applyTheme(cur === 'dark' ? 'light' : 'dark');
-}
-function initTheme(){
-  const saved = localStorage.getItem(THEME_KEY);
-  if(saved === 'light' || saved === 'dark') applyTheme(saved);
-  else {
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(prefersDark ? 'dark' : 'light');
-  }
-}
-
-/* ============================================================
-   6. МОДЕЛИ
-   ============================================================ */
-function getModelsList(){
-  return (CONFIG.models && CONFIG.models.length) ? CONFIG.models : DEFAULTS.models;
-}
-function initModels(selected){
-  $modelSelect.innerHTML = '';
-  const models = getModelsList();
-  models.forEach(m => {
-    const o = document.createElement('option');
-    o.value = m; o.textContent = m;
-    $modelSelect.appendChild(o);
+async function idbPut(store, val) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).put(val);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
   });
-  if(selected && models.includes(selected)) $modelSelect.value = selected;
+}
+async function idbDelete(store, key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbGetAll(store) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const r = db.transaction(store, 'readonly').objectStore(store).getAll();
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbGetByChatId(store, chatId) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const idx = db.transaction(store, 'readonly').objectStore(store).index('chatId');
+    const r = idx.getAll(chatId);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbDeleteByChatId(store, chatId) {
+  const db = await openDB();
+  const items = await idbGetByChatId(store, chatId);
+  if (!items.length) return;
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    const s = tx.objectStore(store);
+    items.forEach(it => s.delete(it.id));
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbClear(store) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).clear();
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
 }
 
-/* ============================================================
-   7. ЧАТЫ
-   ============================================================ */
-function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
-function getActiveChat(){ return state.chats.find(c => c.id === state.activeId); }
-
-function createChat(render){
-  if(render === undefined) render = true;
-  const chat = {
-    id: uid(), title: 'Новый чат', model: getModelsList()[0],
-    messages: [], createdAt: Date.now(), pinned: false, source: 'local',
-    context: {
-      mode: 'normal',       // 'min' | 'normal' | 'coder' | 'full' | 'custom'
-      depth: 6,
-      trimFiles: true,
-      dropImages: true,
-      showUsage: true
+// ═══════════════════ MARKDOWN ═══════════════════
+let _md = null;
+function getMd() {
+  if (_md) return _md;
+  _md = window.markdownit({
+    html: true,
+    linkify: true,
+    breaks: true,
+    highlight: (str, lang) => {
+      try {
+        if (lang && window.hljs && hljs.getLanguage(lang)) {
+          return hljs.highlight(str, { language: lang, ignoreIllegals: true }).value;
+        }
+      } catch (_) {}
+      return '';
     }
-  };
-  state.chats.unshift(chat);
-  state.activeId = chat.id;
-  dirtyChatIds.add(chat.id);
-  saveState();
-  if(render){ renderChatList(); renderMessages(); updateHeader(); updateContextBtn(); }
+  });
+  return _md;
 }
 
-function deleteChat(id){
-  pendingDeletions.add(id);
-  selectedChatIds.delete(id);
-  state.chats = state.chats.filter(c => c.id !== id);
-  if(state.activeId === id){
-    state.activeId = state.chats[0] ? state.chats[0].id : null;
-    if(!state.activeId) createChat(false);
-  }
-  saveState();
-  renderChatList(); renderMessages(); updateHeader();
-  updateBulkBar();
+function renderMarkdown(text) {
+  const md = getMd();
+  const raw = md.render(text || '');
+  const clean = DOMPurify.sanitize(raw, {
+    ADD_ATTR: ['target', 'rel', 'data-lang', 'data-raw'],
+    ADD_TAGS: ['iframe'],
+  });
+  return clean;
 }
 
-/* ============================================================
-   МУЛЬТИВЫБОР ЧАТОВ
-   ============================================================ */
-function toggleSelectMode(on){
-  selectMode = (on === undefined) ? !selectMode : !!on;
-  selectedChatIds.clear();
-  if(selectMode){
-    $chatList.classList.add('chat-select-mode');
-    updateBulkBar();
+// ═══════════════════ УТИЛИТЫ ═══════════════════
+function $(sel, root = document) { return root.querySelector(sel); }
+function $$(sel, root = document) { return [...root.querySelectorAll(sel)]; }
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
+
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function fmtTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtSize(b) {
+  if (b < 1024) return b + ' Б';
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' КБ';
+  return (b / (1024 * 1024)).toFixed(1) + ' МБ';
+}
+
+function autoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 180) + 'px';
+}
+
+function getApiKey() {
+  return localStorage.getItem(LS_KEY) || '';
+}
+function setApiKey(k) {
+  if (k) localStorage.setItem(LS_KEY, k);
+  else localStorage.removeItem(LS_KEY);
+}
+
+function getTheme() {
+  return localStorage.getItem(LS_THEME) || 'dark';
+}
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem(LS_THEME, t);
+  const hd = $('#hljs-dark'), hl = $('#hljs-light');
+  if (hd) hd.disabled = t !== 'dark';
+  if (hl) hl.disabled = t !== 'light';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#1a1a1a' : '#ffffff');
+}
+
+function getDefaultModel() {
+  return localStorage.getItem(LS_MODEL) || 'deepseek-chat';
+}
+function setDefaultModel(m) {
+  localStorage.setItem(LS_MODEL, m);
+}
+
+function getShowThinking() {
+  return localStorage.getItem(LS_THINKING) === '1';
+}
+function setShowThinking(v) {
+  localStorage.setItem(LS_THINKING, v ? '1' : '0');
+  state.showThinking = v;
+}
+
+function getCtxCount() {
+  const n = parseInt(localStorage.getItem(LS_CTX), 10);
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_CTX;
+}
+function setCtxCount(n) {
+  localStorage.setItem(LS_CTX, String(n));
+  state.ctxCount = n;
+}
+
+// ═══════════════════ ТЕМА / МЕНЮ ═══════════════════
+function initTheme() {
+  setTheme(getTheme());
+  const menuThemeLabel = $('#menuThemeLabel');
+  const themeIconUse = $('#menuTheme use');
+  updateThemeMenu();
+}
+function updateThemeMenu() {
+  const t = getTheme();
+  const lbl = $('#menuThemeLabel');
+  const iconUse = $('#menuTheme use');
+  if (lbl) lbl.textContent = t === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  if (iconUse) iconUse.setAttribute('href', t === 'dark' ? '#i-sun' : '#i-moon');
+}
+function toggleTheme() {
+  setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+  updateThemeMenu();
+}
+
+// ═══════════════════ FOLDER STATUS ═══════════════════
+function updateFolderStatus() {
+  const st = $('#folderStatus');
+  const nm = $('#folderName');
+  const lbl = $('#menuFolderLabel');
+  if (!st || !nm) return;
+  st.classList.remove('active', 'error', 'pending');
+  if (state.folderStatus === 'connected' && state.folderHandle) {
+    st.classList.add('active');
+    nm.textContent = state.folderHandle.name;
+    if (lbl) lbl.textContent = 'Отключить папку';
+  } else if (state.folderStatus === 'error') {
+    st.classList.add('error');
+    nm.textContent = 'Ошибка доступа';
+    if (lbl) lbl.textContent = 'Подключить папку';
+  } else if (state.folderStatus === 'pending') {
+    st.classList.add('pending');
+    nm.textContent = 'Проверка доступа...';
+    if (lbl) lbl.textContent = 'Подключить папку';
   } else {
-    $chatList.classList.remove('chat-select-mode');
-    $('bulkBar').classList.remove('visible');
+    nm.textContent = 'Папка не подключена';
+    if (lbl) lbl.textContent = 'Подключить папку';
   }
-  renderChatList();
 }
 
-function toggleChatSelection(id){
-  if(selectedChatIds.has(id)) selectedChatIds.delete(id);
-  else selectedChatIds.add(id);
+// ═══════════════════ ВЫБОР ЧАТОВ (BULK) ═══════════════════
+function enterSelectMode() {
+  state.selectMode = true;
+  state.selectedChatIds.clear();
+  $('#bulkBar').classList.add('visible');
+  document.body.classList.add('chat-select-mode');
+  renderChatList();
   updateBulkBar();
+}
+function exitSelectMode() {
+  state.selectMode = false;
+  state.selectedChatIds.clear();
+  $('#bulkBar').classList.remove('visible');
+  document.body.classList.remove('chat-select-mode');
   renderChatList();
 }
+function updateBulkBar() {
+  const n = state.selectedChatIds.size;
+  const cnt = $('#bulkCount');
+  if (cnt) cnt.textContent = n + ' выбрано';
+  const del = $('#bulkDeleteBtn');
+  if (del) del.disabled = n === 0;
+}
+function toggleChatSelect(id) {
+  if (state.selectedChatIds.has(id)) state.selectedChatIds.delete(id);
+  else state.selectedChatIds.add(id);
+  updateBulkBar();
+  const el = document.querySelector(`.chat-item[data-id="${id}"]`);
+  if (el) el.classList.toggle('selected', state.selectedChatIds.has(id));
+}
 
-function updateBulkBar(){
-  const bar = $('bulkBar');
-  if(!selectMode || !selectedChatIds.size){
-    bar.classList.remove('visible');
+// ═══════════════════ РЕНДЕР SIDEBAR ═══════════════════
+function renderChatList() {
+  const list = $('#chatList');
+  if (!list) return;
+  list.innerHTML = '';
+
+  if (!state.chats.length) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'padding:20px 10px;text-align:center;color:var(--text-mute);font-size:12px;';
+    empty.textContent = 'Нет чатов';
+    list.appendChild(empty);
     return;
   }
-  bar.classList.add('visible');
-  $('bulkCount').textContent = selectedChatIds.size + ' выбрано';
+
+  const pinned = state.chats.filter(c => c.pinned);
+  const local = state.chats.filter(c => !c.pinned && c.source === 'local');
+  const ds = state.chats.filter(c => !c.pinned && c.source === 'deepseek');
+  const regular = state.chats.filter(c => !c.pinned && !c.source);
+
+  if (pinned.length) list.appendChild(buildChatSection('pinned', 'Закреплённые', pinned, 'pinned'));
+  if (local.length) list.appendChild(buildChatSection('local', 'Локальные', local, 'local'));
+  if (ds.length) list.appendChild(buildChatSection('deepseek', 'DeepSeek', ds, 'deepseek'));
+  if (regular.length) list.appendChild(buildChatSection('regular', 'Чаты', regular, 'regular'));
 }
 
-function openBulkDelete(){
-  if(!selectedChatIds.size) return;
-  bulkDeleteIds = new Set(selectedChatIds);
-  $('bulkDeleteText').textContent =
-    'Удалить ' + bulkDeleteIds.size + ' чат(ов)? Действие необратимо.';
-  $('bulkDeleteModal').classList.add('show');
+function buildChatSection(key, title, chats, kind) {
+  const sec = document.createElement('div');
+  sec.className = 'chat-section' + (state.collapsedSections.has(key) ? ' collapsed' : '');
+  sec.dataset.section = key;
+
+  const head = document.createElement('div');
+  head.className = 'chat-section-header';
+  head.innerHTML = `<span class="arrow">▼</span><span>${escHtml(title)}</span><span class="count">${chats.length}</span>`;
+  head.addEventListener('click', () => {
+    if (state.collapsedSections.has(key)) state.collapsedSections.delete(key);
+    else state.collapsedSections.add(key);
+    sec.classList.toggle('collapsed');
+  });
+  sec.appendChild(head);
+
+  const body = document.createElement('div');
+  body.className = 'chat-section-body';
+  chats.forEach(c => body.appendChild(buildChatItem(c, kind)));
+  sec.appendChild(body);
+  return sec;
 }
 
-function closeBulkDelete(){
-  bulkDeleteIds = null;
-  $('bulkDeleteModal').classList.remove('show');
-}
+function buildChatItem(c, kind) {
+  const el = document.createElement('div');
+  el.className = 'chat-item';
+  el.dataset.id = c.id;
+  el.dataset.source = kind === 'deepseek' ? 'deepseek' : (kind === 'local' ? 'local' : (c.source || ''));
+  if (c.id === state.currentChatId) el.classList.add('active');
+  if (c.pinned) el.classList.add('pinned');
+  if (state.selectedChatIds.has(c.id)) el.classList.add('selected');
 
-function confirmBulkDelete(){
-  if(!bulkDeleteIds || !bulkDeleteIds.size){ closeBulkDelete(); return; }
-  const ids = Array.from(bulkDeleteIds);
-  for(const id of ids) pendingDeletions.add(id);
-  state.chats = state.chats.filter(c => !bulkDeleteIds.has(c.id));
-  if(!state.chats.find(c => c.id === state.activeId)){
-    state.activeId = state.chats[0] ? state.chats[0].id : null;
-    if(!state.activeId) createChat(false);
-  }
-  saveState();
-  renderChatList(); renderMessages(); updateHeader();
-  closeBulkDelete();
-  toggleSelectMode(false);
-}
+  // checkbox (виден только в select-mode)
+  const cbWrap = document.createElement('span');
+  cbWrap.className = 'cb';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = state.selectedChatIds.has(c.id);
+  cb.addEventListener('click', (e) => e.stopPropagation());
+  cb.addEventListener('change', () => toggleChatSelect(c.id));
+  cbWrap.appendChild(cb);
+  el.appendChild(cbWrap);
 
-
-
-function switchChat(id){
-  if(isStreaming) return;
-  if(selectMode) toggleSelectMode(false);
-  state.activeId = id;
-  autoScroll = true;
-  saveState(); renderChatList(); renderMessages(); updateHeader();
-  if(window.innerWidth <= 700){          /* ← исправлено < на <= */
-    $sidebar.classList.add('hidden');
-    document.body.classList.remove('sidebar-open');
-  }
-}
-
-
-function updateChatTitle(id, source){
-  const chat = state.chats.find(c => c.id === id);
-  if(!chat || chat.title !== 'Новый чат') return;
-  const t = (source || 'Чат').replace(/\s+/g,' ').trim();
-  chat.title = t.slice(0, 40) + (t.length > 40 ? '…' : '');
-  dirtyChatIds.add(id);
-  saveState(); renderChatList();
-}
-
-function loadState(){
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if(raw){
-      const p = JSON.parse(raw);
-      if(Array.isArray(p.chats)){
-        state.chats = p.chats
-          .filter(c => c && typeof c.id === 'string' && Array.isArray(c.messages))
-          .map(c => ({ ...c, source: c.source || 'local' }));
-        state.activeId = p.activeId || null;
-      }
-    }
-  } catch(e){ console.warn(e); }
-  /* Если есть сохранённый "последний активный" — попробуем восстановить */
-  try {
-    const lastActive = localStorage.getItem('ai_last_active_v1');
-    if(lastActive && state.chats.some(c => c.id === lastActive)){
-      state.activeId = lastActive;
-    }
-  } catch(_){}
-  if(!state.chats.length) createChat(false);
-  if(!state.activeId || !state.chats.find(c => c.id === state.activeId)){
-    state.activeId = state.chats[0].id;
-  }
-}
-
-function saveStateLocal(){
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(state));
-    return;
-  } catch(e){
-    console.warn('saveState: не влезло, обрезаем...', e.message);
+  // бейдж источника для DS
+  if (kind === 'deepseek') {
+    const b = document.createElement('span');
+    b.className = 'source-badge';
+    b.textContent = 'DS';
+    el.appendChild(b);
   }
 
-  /* --- Пробуем разные степени обрезки --- */
-  const attempts = [
-    /* 1. Убираем fileContents полностью (картинки/файлы-текст) */
-    () => ({
-      ...state,
-      chats: state.chats.map(c => ({
-        ...c,
-        messages: c.messages.map(m => {
-          if(!m.fileContents) return m;
-          const { fileContents, ...rest } = m;
-          return { ...rest, fileContents: fileContents.map(f => ({
-            name: f.name, isImage: f.isImage, mime: f.mime, text: ''
-          })) };
-        })
-      }))
-    }),
+  // title / rename
+  const titleEl = document.createElement('span');
+  titleEl.className = 'title';
+  titleEl.textContent = c.title || 'Без названия';
+  el.appendChild(titleEl);
 
-    /* 2. Ещё и обрезаем длинные сообщения до 20 000 символов */
-    () => ({
-      ...state,
-      chats: state.chats.map(c => ({
-        ...c,
-        messages: c.messages.map(m => {
-          let clean = m;
-          if(m.fileContents){
-            const { fileContents, ...rest } = m;
-            clean = { ...rest, fileContents: fileContents.map(f => ({
-              name: f.name, isImage: f.isImage, mime: f.mime, text: ''
-            })) };
-          }
-          if(typeof clean.content === 'string' && clean.content.length > 20000){
-            clean = { ...clean, content: clean.content.slice(0, 20000) + '\n\n… (обрезано для localStorage)' };
-          }
-          return clean;
-        })
-      }))
-    }),
+  // pin
+  const pin = document.createElement('button');
+  pin.className = 'pin';
+  pin.title = c.pinned ? 'Открепить' : 'Закрепить';
+  pin.innerHTML = '<svg class="icon icon-sm"><use href="#i-pin"/></svg>';
+  pin.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePin(c.id);
+  });
+  el.appendChild(pin);
 
-    /* 3. Хардкор: только метаданные чатов (сообщения — пусто) */
-    () => ({
-      ...state,
-      chats: state.chats.map(c => ({
-        id: c.id, title: c.title, model: c.model,
-        createdAt: c.createdAt, pinned: c.pinned, source: c.source || 'local',
-        messages: []
-      }))
-    })
-  ];
+  // rename
+  const ren = document.createElement('button');
+  ren.className = 'ren';
+  ren.title = 'Переименовать';
+  ren.innerHTML = '<svg class="icon icon-sm"><use href="#i-edit"/></svg>';
+  ren.addEventListener('click', (e) => {
+    e.stopPropagation();
+    startRename(el, c);
+  });
+  el.appendChild(ren);
 
-  for(let i = 0; i < attempts.length; i++){
-    try {
-      const compact = attempts[i]();
-      localStorage.setItem(LS_KEY, JSON.stringify(compact));
-      console.warn('saveState: сохранено в обрезанном виде, вариант', i + 1);
+  // delete
+  const del = document.createElement('button');
+  del.className = 'del';
+  del.title = 'Удалить';
+  del.innerHTML = '<svg class="icon icon-sm"><use href="#i-x"/></svg>';
+  del.addEventListener('click', (e) => {
+    e.stopPropagation();
+    deleteChat(c.id);
+  });
+  el.appendChild(del);
+
+  el.addEventListener('click', (e) => {
+    if (state.selectMode) {
+      if (e.target.closest('.cb')) return;
+      toggleChatSelect(c.id);
+      const box = el.querySelector('.cb input');
+      if (box) box.checked = state.selectedChatIds.has(c.id);
       return;
-    } catch(_) { /* следующий */ }
-  }
-
-  console.error('saveState: НЕ УДАЛОСЬ сохранить даже минимум. ' +
-    'Данные будут только в папке (если она подключена).');
-}
-
-function saveState(){
-  /* Если папка подключена — localStorage не нужен (или пишем только лёгкие метаданные) */
-  if(folderHandle){
-    if(state.activeId && state.chats.some(c => c.id === state.activeId)){
-      dirtyChatIds.add(state.activeId);
     }
-    clearTimeout(window._folderWriteTimer);
-    window._folderWriteTimer = setTimeout(writeToFolder, 1500);
-    /* Обновим в localStorage ТОЛЬКО активный ID — чтобы запомнить, какой чат был открыт */
-    try {
-      localStorage.setItem('ai_last_active_v1', state.activeId || '');
-    } catch(_){}
-    return;
-  }
-  /* Папки нет — работаем через localStorage как раньше */
-  saveStateLocal();
+    switchChat(c.id);
+  });
+
+  // long-press на touch → select-mode
+  let pressTimer = null;
+  el.addEventListener('touchstart', (e) => {
+    if (state.selectMode) return;
+    pressTimer = setTimeout(() => {
+      if (navigator.vibrate) navigator.vibrate(20);
+      enterSelectMode();
+      toggleChatSelect(c.id);
+      const box = el.querySelector('.cb input');
+      if (box) box.checked = true;
+    }, 550);
+  }, { passive: true });
+  ['touchend', 'touchmove', 'touchcancel'].forEach(ev => {
+    el.addEventListener(ev, () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } }, { passive: true });
+  });
+
+  return el;
 }
 
-
-
-
-/* ============================================================
-   8. РЕНДЕР СПИСКА (с секциями)
-   ============================================================ */
-function renderChatList(){
-  $chatList.innerHTML = '';
-
-  const localChats = state.chats.filter(c => !c.source || c.source === 'local');
-  const dsChats   = state.chats.filter(c => c.source === 'deepseek');
-
-  const sortFn = (a, b) => {
-    if((b.pinned?1:0) - (a.pinned?1:0) !== 0) return (b.pinned?1:0) - (a.pinned?1:0);
-    return (b.createdAt||0) - (a.createdAt||0);
-  };
-
-  const collapsed = JSON.parse(localStorage.getItem('ai_sections_collapsed') || '{}');
-
-  function makeSection(key, title, iconId, chats, source){
-    if(!chats.length) return null;
-    const wrap = document.createElement('div');
-    wrap.className = 'chat-section' + (collapsed[key] ? ' collapsed' : '');
-    wrap.dataset.sectionKey = key;
-
-    const head = document.createElement('div');
-    head.className = 'chat-section-header';
-    head.innerHTML =
-      '<span class="arrow">▼</span>' +
-      '<span><svg class="icon icon-sm" style="vertical-align:-2px;margin-right:4px;"><use href="#' + iconId + '"/></svg>' + escapeHtml(title) + '</span>' +
-      '<span class="count">' + chats.length + '</span>';
-    head.onclick = () => {
-      wrap.classList.toggle('collapsed');
-      const c = JSON.parse(localStorage.getItem('ai_sections_collapsed') || '{}');
-      c[key] = wrap.classList.contains('collapsed');
-      localStorage.setItem('ai_sections_collapsed', JSON.stringify(c));
-    };
-    wrap.appendChild(head);
-
-    const body = document.createElement('div');
-    body.className = 'chat-section-body';
-    chats.sort(sortFn).forEach(chat => {
-      body.appendChild(makeChatItem(chat, source));
-    });
-    wrap.appendChild(body);
-    return wrap;
-  }
-
-  function makeChatItem(chat, source){
-    const el = document.createElement('div');
-    el.className = 'chat-item'
-      + (chat.id === state.activeId ? ' active' : '')
-      + (chat.pinned ? ' pinned' : '')
-      + (selectedChatIds.has(chat.id) ? ' selected' : '');
-    el.dataset.source = source;
-    el.onclick = () => {
-      if(selectMode){ toggleChatSelection(chat.id); return; }
-      switchChat(chat.id);
-    };
-    el.ondblclick = (e) => {
-      if(selectMode) return;
-      e.stopPropagation();
-      startRename(chat.id, el);
-    };
-
-    /* Чекбокс */
-    const cbWrap = document.createElement('div');
-    cbWrap.className = 'cb';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = selectedChatIds.has(chat.id);
-    cb.onclick = (e) => { e.stopPropagation(); toggleChatSelection(chat.id); };
-    cbWrap.appendChild(cb);
-
-    const badge = document.createElement('span');
-    badge.className = 'source-badge';
-    badge.textContent = source === 'deepseek' ? 'DS' : '';
-
-    const pin = document.createElement('button');
-    pin.className = 'pin';
-    pin.innerHTML = '<svg class="icon icon-sm"><use href="#i-pin"/></svg>';
-    pin.title = chat.pinned ? 'Открепить' : 'Закрепить';
-    pin.onclick = (e) => {
-      e.stopPropagation();
-      chat.pinned = !chat.pinned;
-      dirtyChatIds.add(chat.id);
-      saveState(); renderChatList();
-    };
-
-    const t = document.createElement('div');
-    t.className = 'title';
-    t.textContent = chat.title;
-
-    const ren = document.createElement('button');
-    ren.className = 'ren';
-    ren.innerHTML = '<svg class="icon icon-sm"><use href="#i-pencil"/></svg>';
-    ren.title = 'Переименовать';
-    ren.onclick = (e) => { e.stopPropagation(); startRename(chat.id, el); };
-
-    const d = document.createElement('button');
-    d.className = 'del';
-    d.innerHTML = '<svg class="icon icon-sm"><use href="#i-x"/></svg>';
-    d.title = 'Удалить';
-    d.onclick = (ev) => { ev.stopPropagation(); askDelete(chat.id, chat.title); };
-
-    el.appendChild(cbWrap);
-    if(source === 'deepseek') el.appendChild(badge);
-    el.appendChild(pin); el.appendChild(t); el.appendChild(ren); el.appendChild(d);
-    return el;
-  }
-
-  const localSection = makeSection('local', 'Мои чаты', 'i-folder', localChats, 'local');
-  const dsSection   = makeSection('deepseek', 'DeepSeek (импорт)', 'i-download', dsChats, 'deepseek');
-
-  if(localSection) $chatList.appendChild(localSection);
-  if(dsSection) $chatList.appendChild(dsSection);
-  if(!localSection && !dsSection){
-    $chatList.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-mute);font-size:12px;">Нет чатов</div>';
-  }
-}
-
-function startRename(id, el){
-  const chat = state.chats.find(c => c.id === id);
-  if(!chat) return;
+function startRename(el, chat) {
   const titleEl = el.querySelector('.title');
-  let cancelled = false;
-  const input = document.createElement('input');
-  input.className = 'rename-input';
-  input.value = chat.title;
-  input.onclick = (e) => e.stopPropagation();
-  input.onkeydown = (e) => {
-    if(e.key === 'Enter'){
-      chat.title = input.value.trim() || 'Без названия';
-      dirtyChatIds.add(id);
-      saveState(); renderChatList(); updateHeader();
-    }
-    if(e.key === 'Escape'){
-      cancelled = true;
+  if (!titleEl) return;
+  const old = chat.title || '';
+  const inp = document.createElement('input');
+  inp.className = 'rename-input';
+  inp.value = old;
+  titleEl.replaceWith(inp);
+  inp.focus();
+  inp.select();
+  const commit = async (save) => {
+    const v = inp.value.trim();
+    const finalVal = save && v ? v : old;
+    const span = document.createElement('span');
+    span.className = 'title';
+    span.textContent = finalVal;
+    inp.replaceWith(span);
+    if (save && finalVal !== old) {
+      chat.title = finalVal;
+      chat.updatedAt = Date.now();
+      await idbPut(STORE_CHATS, chat);
       renderChatList();
     }
   };
-  input.onblur = () => {
-    if(cancelled) return;
-    chat.title = input.value.trim() || 'Без названия';
-    dirtyChatIds.add(id);
-    saveState(); renderChatList(); updateHeader();
-  };
-  titleEl.replaceWith(input);
-  input.focus(); input.select();
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); commit(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); commit(false); }
+  });
+  inp.addEventListener('blur', () => commit(true));
 }
 
-/* ============================================================
-   9. СООБЩЕНИЯ
-   ============================================================ */
-const MESSAGES_PER_PAGE = 30;   /* сколько рендерить за раз */
+async function togglePin(id) {
+  const c = state.chats.find(x => x.id === id);
+  if (!c) return;
+  c.pinned = !c.pinned;
+  c.updatedAt = Date.now();
+  await idbPut(STORE_CHATS, c);
+  renderChatList();
+}
 
-function renderMessages(){
-  const chat = getActiveChat();
-  $messages.innerHTML = '';
-  if(!chat || !chat.messages.length){
-    $messages.innerHTML = '<div class="empty-state">' +
-      '<h2>Чем помочь?</h2>' +
-      '<div>Выбери модель сверху и напиши сообщение</div>' +
-      '<div style="font-size:12px;margin-top:8px;">Если моделей нет — открой ⚙ и вставь API-ключ</div>' +
-    '</div>';
+// ═══════════════════ SWITCH CHAT ═══════════════════
+async function switchChat(id) {
+  if (state.loading && state.abortController) return;
+  state.currentChatId = id;
+  const c = state.chats.find(x => x.id === id);
+  if (!c) return;
+
+  $('#chatTitle').textContent = c.title || 'Чат';
+
+  const msgs = await idbGetByChatId(STORE_MESSAGES, id);
+  msgs.sort((a, b) => a.timestamp - b.timestamp);
+  state.allMessagesCache = msgs;
+  state.messages = msgs;
+
+  // восстанавливаем модель из чата (если задана) или default
+  const m = c.model || getDefaultModel();
+  state.currentModel = m;
+  $('#modelSelect').value = m;
+
+  // last N
+  state.renderedCount = Math.min(PAGE_SIZE, msgs.length);
+  renderMessages();
+
+  // collapse sidebar на мобиле
+  if (window.innerWidth <= 700) {
+    $('#sidebar').classList.add('hidden');
+  }
+  renderChatList();
+  setTimeout(() => scrollToBottom(true), 50);
+}
+
+function renderMessages() {
+  const cont = $('#messages');
+  if (!cont) return;
+  cont.innerHTML = '';
+
+  if (!state.currentChatId) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = '<h2>DeepSeek Chat</h2><div>Начните новый диалог слева</div>';
+    cont.appendChild(empty);
     return;
   }
 
-  const total = chat.messages.length;
-  /* Изначально показываем ПОСЛЕДНИЕ N, остальные — по кнопке */
-  const startIdx = Math.max(0, total - MESSAGES_PER_PAGE);
+  if (!state.messages.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = '<h2>Новый чат</h2><div>Напишите первое сообщение ниже</div>';
+    cont.appendChild(empty);
+    return;
+  }
 
-  /* Кнопка "Показать ещё" сверху (если есть скрытые) */
-  let loadMoreBtn = null;
-  if(startIdx > 0){
-    loadMoreBtn = document.createElement('div');
-    loadMoreBtn.className = 'load-more-bar';
-    loadMoreBtn.innerHTML = '<button class="load-more-btn">↑ Показать ещё ' +
-      Math.min(MESSAGES_PER_PAGE, startIdx) + ' из ' + startIdx + '</button>';
-    $messages.appendChild(loadMoreBtn);
+  const total = state.allMessagesCache.length;
+  const startIdx = Math.max(0, total - state.renderedCount);
 
-    let shownIdx = startIdx;
-    loadMoreBtn.querySelector('.load-more-btn').onclick = () => {
-      const from = Math.max(0, shownIdx - MESSAGES_PER_PAGE);
-      const frag = document.createDocumentFragment();
-          for(let i = from; i < shownIdx; i++){
-        const m = chat.messages[i];
-        appendMessageElToFrag(
-          frag, m.role, m.content, m.files, m.fileContents,
-          m.status, m.usage, m.cost
-        );
-      }
+  if (startIdx > 0) {
+    const bar = document.createElement('div');
+    bar.className = 'load-more-bar';
+    const btn = document.createElement('button');
+    btn.className = 'load-more-btn';
+    btn.textContent = `Показать ещё (${startIdx})`;
+    btn.addEventListener('click', () => {
+      state.renderedCount = Math.min(state.renderedCount + PAGE_SIZE, total);
+      renderMessages();
+      // восстановим позицию скролла
+    });
+    bar.appendChild(btn);
+    cont.appendChild(bar);
+  }
 
-      loadMoreBtn.after(frag);
-      shownIdx = from;
-      if(shownIdx <= 0){
-        loadMoreBtn.remove();
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap';
+  for (let i = startIdx; i < total; i++) {
+    wrap.appendChild(buildMessageEl(state.allMessagesCache[i]));
+  }
+  cont.appendChild(wrap);
+}
+
+function buildMessageEl(m) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + (m.role === 'user' ? 'user-msg' : 'ai-msg');
+  el.dataset.id = m.id;
+
+  // avatar (только для ai)
+  if (m.role !== 'user') {
+    const av = document.createElement('div');
+    av.className = 'avatar ai';
+    av.textContent = 'DS';
+    el.appendChild(av);
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  // attachments (файлы)
+  if (m.files && m.files.length) {
+    const files = document.createElement('div');
+    files.className = 'msg-files';
+    m.files.forEach(f => {
+      const chip = document.createElement('div');
+      chip.className = 'attach-chip' + (f.isImage ? ' img' : '');
+      if (f.isImage) {
+        const img = document.createElement('img');
+        img.alt = f.name;
+        img.loading = 'lazy';
+        // dataURL хранится в files store
+        idbGet(STORE_FILES, f.id).then(rec => {
+          if (rec && rec.dataUrl) {
+            img.src = rec.dataUrl;
+            img.addEventListener('click', () => openImgModal(rec.dataUrl));
+          }
+        });
+        chip.appendChild(img);
       } else {
-        loadMoreBtn.querySelector('.load-more-btn').textContent =
-          '↑ Показать ещё ' + Math.min(MESSAGES_PER_PAGE, shownIdx) + ' из ' + shownIdx;
+        chip.innerHTML = `<span class="name">${escHtml(f.name)}</span>`;
+        const pb = document.createElement('button');
+        pb.className = 'preview-btn';
+        pb.title = 'Просмотреть';
+        pb.innerHTML = '<svg class="icon icon-sm"><use href="#i-folder"/></svg>';
+        pb.addEventListener('click', () => openFilePreview(f));
+        chip.appendChild(pb);
       }
-      lazyHighlightAllIn($messages);
-    };
+      files.appendChild(chip);
+    });
+    bubble.appendChild(files);
   }
 
-  /* Рендерим видимую часть */
-  for(let i = startIdx; i < total; i++){
-    const m = chat.messages[i];
-    const res = appendMessageEl(m.role, m.content, m.files, m.fileContents, false);
-    const bubble = res.bubble;
-    if(m.role === 'assistant'){
-      if(m.status === 'error' || m.aborted){
-        const div = document.createElement('div');
-        div.className = 'error';
-        div.textContent = m.aborted
-          ? 'Ответ был прерван — сохранено то, что успело прийти'
-          : 'Ошибка: ' + (m.errorText || 'неизвестно');
-        bubble.appendChild(div);
-      } else if(m.status === 'streaming' || m.status === 'thinking'){
-        const div = document.createElement('div');
-        div.className = 'typing';
-        div.textContent = '… ответ не завершён (страница была закрыта?)';
-        bubble.appendChild(div);
-      }
-      /* Метаданные: usage + cost */
-      appendMsgMeta(bubble, m);
+  // thinking (для R1)
+  if (m.thinking) {
+    const details = document.createElement('details');
+    details.className = 'thinking-block';
+    details.open = state.showThinking;
+    const summary = document.createElement('summary');
+    summary.textContent = 'Размышления';
+    details.appendChild(summary);
+    const inner = document.createElement('div');
+    inner.className = 'thinking-content';
+    inner.textContent = m.thinking;
+    details.appendChild(inner);
+    bubble.appendChild(details);
+  }
+
+  // content
+  const contentEl = document.createElement('div');
+  contentEl.className = 'md-content';
+  if (m.role === 'user') {
+    contentEl.style.whiteSpace = 'pre-wrap';
+    contentEl.textContent = m.content || '';
+  } else {
+    contentEl.innerHTML = renderMarkdown(m.content || '');
+    postProcessMarkdown(contentEl);
+  }
+  bubble.appendChild(contentEl);
+
+  // meta
+  if (m.role !== 'user') {
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    const t = document.createElement('span');
+    t.textContent = fmtTime(m.timestamp);
+    meta.appendChild(t);
+    bubble.appendChild(meta);
+  }
+
+  // error
+  if (m.error) {
+    const err = document.createElement('div');
+    err.className = 'error';
+    err.textContent = m.error;
+    bubble.appendChild(err);
+  }
+
+  el.appendChild(bubble);
+  return el;
+}
+
+function postProcessMarkdown(root) {
+  // code blocks — добавить header с кнопками
+  root.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    if (pre.parentElement && pre.parentElement.classList.contains('code-block')) return;
+
+    const lang = (code.className.match(/language-(\w+)/) || [])[1] || '';
+
+    const block = document.createElement('div');
+    block.className = 'code-block';
+
+    const header = document.createElement('div');
+    header.className = 'code-header';
+    const langEl = document.createElement('span');
+    langEl.className = 'code-lang';
+    langEl.textContent = lang || 'text';
+    header.appendChild(langEl);
+
+    const actions = document.createElement('div');
+    actions.className = 'code-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.innerHTML = '<svg class="icon icon-sm"><use href="#i-copy"/></svg>';
+    copyBtn.title = 'Скопировать';
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copyBtn.innerHTML = '<svg class="icon icon-sm"><use href="#i-check"/></svg>';
+        setTimeout(() => {
+          copyBtn.innerHTML = '<svg class="icon icon-sm"><use href="#i-copy"/></svg>';
+        }, 1200);
+      } catch (_) {}
+    });
+    actions.appendChild(copyBtn);
+    header.appendChild(actions);
+
+    block.appendChild(header);
+    pre.replaceWith(block);
+    block.appendChild(pre);
+  });
+
+  // ссылки — target _blank
+  root.querySelectorAll('a').forEach(a => {
+    if (a.hostname && a.hostname !== location.hostname) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
     }
-
-  }
-
-  requestAnimationFrame(() => {
-    $messages.scrollTop = $messages.scrollHeight;
-    autoScroll = true;
-    updateScrollBtn();
-    lazyHighlightAllIn($messages);
   });
 }
 
-/* Рендер одного сообщения в фрагмент (для подгрузки) */
-function appendMessageElToFrag(frag, role, content, files, fileContents, status, usage, cost){
-  const wrap = document.createElement('div');
-  wrap.className = 'msg-wrap';
-  const msg = document.createElement('div');
-  msg.className = 'msg' + (role === 'user' ? ' user-msg' : '');
-  const av = document.createElement('div');
-  av.className = 'avatar ' + (role === 'user' ? 'user' : 'ai');
-  av.textContent = role === 'user' ? 'Вы' : 'AI';
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  if(fileContents && fileContents.length){
-    const meta = document.createElement('div');
-    meta.className = 'msg-files';
-    fileContents.forEach(fc => {
-      if(fc.isImage && fc.dataUrl){
-        const chip = document.createElement('div');
-        chip.className = 'attach-chip img';
-        const img = document.createElement('img');
-        img.src = fc.dataUrl; img.alt = fc.name || 'image';
-        img.onclick = () => openImg(fc.dataUrl);
-        chip.appendChild(img);
-        meta.appendChild(chip);
-      } else if(fc.name){
-        const chip = document.createElement('div');
-        chip.className = 'attach-chip';
-        chip.innerHTML = '<span class="name">📄 ' + escapeHtml(fc.name) + '</span>';
-               if(isHtmlFile(fc.name) && fc.text){
-          const pv = document.createElement('button');
-          pv.className = 'preview-btn';
-          pv.innerHTML = '<svg class="icon icon-sm"><use href="#i-eye"/></svg>';
-          pv.onclick = () => openPreview(fc.name, fc.text);
-          chip.appendChild(pv);
-        }
+// ═══════════════════ COPY MSG ═══════════════════
+async function copyMessageText(text) {
+  try { await navigator.clipboard.writeText(text); } catch (_) {}
+}
 
-        meta.appendChild(chip);
-      }
-    });
-    if(meta.children.length) bubble.appendChild(meta);
+// ═══════════════════ ATTACHMENTS ═══════════════════
+async function addAttachment(file) {
+  if (!file) return;
+  const isImage = file.type.startsWith('image/') || IMG_EXT.test(file.name);
+  const limit = isImage ? MAX_IMAGE_BYTES : MAX_FILE_BYTES;
+  if (file.size > limit) {
+    alert(`Файл "${file.name}" больше ${fmtSize(limit)}`);
+    return;
   }
-  const t = document.createElement('div');
-  if(role === 'user') t.textContent = content;
-  else t.innerHTML = renderMarkdownSafe(content);
-  bubble.appendChild(t);
-
-  /* Мета для assistant */
-  if(role === 'assistant'){
-    if(status === 'error'){
-      const div = document.createElement('div');
-      div.className = 'error';
-      div.textContent = 'Ошибка';
-      bubble.appendChild(div);
-    }
-    if(usage || cost){
-      appendMsgMeta(bubble, { usage: usage, cost: cost });
-    }
+  const att = {
+    id: uid(),
+    name: file.name,
+    size: file.size,
+    mime: file.type,
+    isImage,
+    content: null,
+    dataUrl: null,
+  };
+  if (isImage) {
+    att.dataUrl = await fileToDataUrl(file);
+  } else if (TEXT_EXT.test(file.name) || file.type.startsWith('text/') || file.type === 'application/json') {
+    att.content = await file.text();
+  } else {
+    alert(`Файл "${file.name}" — бинарный, не поддерживается. Прикрепите текстовый файл или изображение.`);
+    return;
   }
-
-  msg.appendChild(av); msg.appendChild(bubble);
-  wrap.appendChild(msg);
-  frag.appendChild(wrap);
-  return { wrap, bubble, contentEl: t };
+  state.attachments.push(att);
+  renderAttachPreview();
+  updateSendBtn();
 }
 
-function appendMessageEl(role, content, files, fileContents, scroll){
-  if(scroll === undefined) scroll = true;
-  const wrap = document.createElement('div');
-  wrap.className = 'msg-wrap';
-  const msg = document.createElement('div');
-  msg.className = 'msg' + (role === 'user' ? ' user-msg' : '');
-  const av = document.createElement('div');
-  av.className = 'avatar ' + (role === 'user' ? 'user' : 'ai');
-  av.textContent = role === 'user' ? 'Вы' : 'AI';
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  if(fileContents && fileContents.length){
-    const meta = document.createElement('div');
-    meta.className = 'msg-files';
-    fileContents.forEach(fc => {
-      if(fc.isImage && fc.dataUrl){
-        const chip = document.createElement('div');
-        chip.className = 'attach-chip img';
-        const img = document.createElement('img');
-        img.src = fc.dataUrl; img.alt = fc.name || 'image';
-        img.title = fc.name || '';
-        img.onclick = () => openImg(fc.dataUrl);
-        chip.appendChild(img);
-        meta.appendChild(chip);
-      } else if(fc.name){
-        const chip = document.createElement('div');
-        chip.className = 'attach-chip';
-        chip.innerHTML = '<span class="name">📎 ' + escapeHtml(fc.name) + '</span>';
-        if(isHtmlFile(fc.name) && fc.text){
-          const pv = document.createElement('button');
-          pv.className = 'preview-btn'; pv.textContent = '👁';
-          pv.onclick = () => openPreview(fc.name, fc.text);
-          chip.appendChild(pv);
-        }
-        meta.appendChild(chip);
-      }
-    });
-    if(meta.children.length) bubble.appendChild(meta);
-  }
-  const t = document.createElement('div');
-  if(role === 'user') t.textContent = content;
-  else t.innerHTML = renderMarkdownSafe(content);
-  bubble.appendChild(t);
-  msg.appendChild(av); msg.appendChild(bubble);
-  wrap.appendChild(msg);
-  $messages.appendChild(wrap);
-  if(scroll) scrollToBottom(true);
-  return { wrap: wrap, bubble: bubble, contentEl: t };
-}
-
-function updateHeader(){
-  const chat = getActiveChat();
-  if(!chat) return;
-  $chatTitle.textContent = chat.title;
-  const models = getModelsList();
-  if(models.indexOf(chat.model) === -1){
-    chat.model = models[0];
-    dirtyChatIds.add(chat.id);
-    saveState();
-  }
-  $modelSelect.value = chat.model;
-  updateContextBtn();
-}
-
-
-/* ============================================================
-   10. АВТОСКРОЛЛ
-   ============================================================ */
-function isNearBottom(threshold){
-  if(threshold === undefined) threshold = 60;
-  return ($messages.scrollHeight - $messages.scrollTop - $messages.clientHeight) < threshold;
-}
-function scrollToBottom(force){
-  if(force){ $messages.scrollTop = $messages.scrollHeight; return; }
-  if(autoScroll){ $messages.scrollTop = $messages.scrollHeight; }
-}
-function updateScrollBtn(){
-  if(!scrollBtnEl) return;
-  scrollBtnEl.classList.toggle('show', !isNearBottom(80));
-}
-/* ============================================================
-   11. ФАЙЛЫ
-   ============================================================ */
-function isHtmlFile(name){ return /\.html?$/i.test(name); }
-function fileToDataURL(file){
-  return new Promise((resolve, reject) => {
+function fileToDataUrl(file) {
+  return new Promise((res, rej) => {
     const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = () => reject(r.error);
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
     r.readAsDataURL(file);
   });
 }
-async function extractText(file){
-  const name = file.name.toLowerCase();
-  if(name.endsWith('.pdf')){
-    if(!window.pdfjsLib) throw new Error('PDF.js не загружен');
-    const buf = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-    let out = '';
-    for(let i = 1; i <= pdf.numPages; i++){
-      const page = await pdf.getPage(i);
-      const content = await page.getTextContent();
-      out += content.items.map(it => it.str).join(' ') + '\n\n';
+
+function renderAttachPreview() {
+  const box = $('#attachPreview');
+  if (!box) return;
+  box.innerHTML = '';
+  state.attachments.forEach(a => {
+    const chip = document.createElement('div');
+    chip.className = 'attach-chip' + (a.isImage ? ' img' : '');
+    if (a.isImage && a.dataUrl) {
+      const img = document.createElement('img');
+      img.src = a.dataUrl;
+      chip.appendChild(img);
+    } else {
+      chip.innerHTML = `<span class="name">${escHtml(a.name)}</span>`;
     }
-    return out;
-  }
-  if(name.endsWith('.docx')){
-    if(!window.mammoth) throw new Error('Mammoth не загружен');
-    const buf = await file.arrayBuffer();
-    const r = await mammoth.extractRawText({ arrayBuffer: buf });
-    return r.value;
-  }
-  return await file.text();
+    const x = document.createElement('button');
+    x.className = 'rm';
+    x.innerHTML = '×';
+    x.addEventListener('click', () => {
+      state.attachments = state.attachments.filter(y => y.id !== a.id);
+      renderAttachPreview();
+      updateSendBtn();
+    });
+    chip.appendChild(x);
+    box.appendChild(chip);
+  });
 }
-async function handleFiles(files){
-  const MAX_PENDING_FILES = 10;
-  if(pendingFiles.length + files.length > MAX_PENDING_FILES){
-    alert('Не более ' + MAX_PENDING_FILES + ' файлов за раз.\n' +
-          'Сейчас: ' + pendingFiles.length + ', пытаетесь добавить: ' + files.length);
+
+// ═══════════════════ SEND / STREAM ═══════════════════
+function updateSendBtn() {
+  const btn = $('#sendBtn');
+  const inp = $('#inp');
+  if (!btn || !inp) return;
+  if (state.loading) {
+    btn.disabled = false;
+    btn.classList.add('stop-mode');
+    btn.innerHTML = '<svg class="icon"><use href="#i-stop"/></svg>';
+    btn.title = 'Остановить';
+  } else {
+    btn.classList.remove('stop-mode');
+    btn.innerHTML = '<svg class="icon"><use href="#i-send"/></svg>';
+    btn.title = 'Отправить';
+    btn.disabled = !inp.value.trim() && !state.attachments.length;
+  }
+}
+
+async function sendMessage() {
+  if (state.loading) {
+    stopGeneration();
     return;
   }
-  for(let i = 0; i < files.length; i++){
-    const file = files[i];
-    try {
-      if(file.type && file.type.startsWith('image/')){
-        if(file.size > MAX_IMAGE_BYTES){
-          alert('Картинка > 5 МБ: ' + file.name);
-          continue;
-        }
-        const dataUrl = await fileToDataURL(file);
-        pendingFiles.push({ name: file.name, text: '', isImage: true, mime: file.type, dataUrl: dataUrl });
-        renderAttachPreview();
-        continue;
-      }
-      let text = await extractText(file);
-      if(text.length > MAX_FILE_CHARS){
-        if(!confirm('«' + file.name + '» большой (' + text.length + '). Обрезать до ' + MAX_FILE_CHARS + '?')) continue;
-        text = text.slice(0, MAX_FILE_CHARS);
-      }
-      pendingFiles.push({ name: file.name, text: text, html: isHtmlFile(file.name) ? text : null });
-      renderAttachPreview();
-    } catch(err){
-      alert('Не прочитать «' + file.name + '»: ' + (err.message || err));
-    }
-  }
-}
-function renderAttachPreview(){
-  const box = $('attachPreview');
-  box.innerHTML = '';
-  pendingFiles.forEach((f, i) => {
-    if(f.isImage){
-      const chip = document.createElement('div');
-      chip.className = 'attach-chip img';
-      const img = document.createElement('img');
-      img.src = f.dataUrl; img.alt = f.name;
-      img.onclick = () => openImg(f.dataUrl);
-      const rm = document.createElement('button');
-      rm.className = 'rm'; rm.textContent = '×';
-      rm.onclick = (e) => { e.stopPropagation(); pendingFiles.splice(i,1); renderAttachPreview(); };
-      chip.appendChild(img); chip.appendChild(rm);
-      box.appendChild(chip);
-    } else {
-      const chip = document.createElement('div');
-      chip.className = 'attach-chip';
-      chip.innerHTML = '<span class="name">📄 ' + escapeHtml(f.name) + '</span>';
-         if(isHtmlFile(f.name)){
-        const pv = document.createElement('button');
-        pv.className = 'preview-btn';
-        pv.innerHTML = '<svg class="icon icon-sm"><use href="#i-eye"/></svg>';
-        pv.onclick = () => openPreview(f.name, f.text);
-        chip.appendChild(pv);
-      }
+  const inp = $('#inp');
+  const text = inp.value.trim();
+  if (!text && !state.attachments.length) return;
 
-      const rm = document.createElement('button');
-      rm.className = 'rm'; rm.textContent = '×';
-      rm.onclick = () => { pendingFiles.splice(i,1); renderAttachPreview(); };
-      chip.appendChild(rm);
-      box.appendChild(chip);
-    }
-  });
-  updateSendBtn();
-}
-function updateSendBtn(){
-  const hasText = $inp.value.trim().length > 0;
-  const hasFiles = pendingFiles.length > 0;
-  $sendBtn.disabled = (!hasText && !hasFiles) || isStreaming;
-}
-
-/* ============================================================
-   КОНТЕКСТ ЧАТА
-   ============================================================ */
-
-/**
- * Сколько последних сообщений отправлять
- */
-function getDepthForMode(mode, depthCustom){
-  switch(mode){
-    case 'min':    return 0;
-    case 'normal': return 6;
-    case 'coder':  return 10;
-    case 'full':   return Infinity;
-    case 'custom': return Math.max(1, parseInt(depthCustom, 10) || 10);
-    default:       return Infinity;
-  }
-}
-
-/**
- * Грубая оценка токенов: ~3 символа = 1 токен (смешанный RU/EN)
- */
-function estimateTokens(text){
-  if(!text) return 0;
-  if(typeof text !== 'string') text = JSON.stringify(text);
-  return Math.ceil(text.length / 3);
-}
-
-/**
- * Собирает историю для API с учётом настроек контекста
- * @param chat            объект чата
- * @param currentUserMsg  текущее user-сообщение (не включается повторно из истории)
- * @param currentApiContent содержимое для отправки (может быть массивом)
- * @param assistantMsg    сообщение-заглушка ассистента (исключается)
- * @returns массив {role, content}
- */
-function buildHistory(chat, currentUserMsg, currentApiContent, assistantMsg){
-  const ctx = chat.context || { mode:'full' };
-  const depth = getDepthForMode(ctx.mode, ctx.depth);
-
-  /* 1. Берём историю БЕЗ текущего вопроса и без assistantMsg */
-  const past = chat.messages.filter(m =>
-    m !== currentUserMsg && m !== assistantMsg &&
-    (m.role === 'user' || m.role === 'assistant') &&
-    typeof m.content === 'string' && m.content.length > 0
-  );
-
-  /* 2. Обрезаем до depth (последние N) */
-  const slice = depth === Infinity ? past : (depth === 0 ? [] : past.slice(-depth));
-
-  /* 3. Формируем API-сообщения с учётом trimFiles/dropImages */
-  const result = slice.map(m => {
-    let content = m.content;
-    const isOld = (m !== currentUserMsg);
-
-    if(Array.isArray(m.fileContents) && m.fileContents.length){
-      /* ─── текстовые файлы ─── */
-      const tf = m.fileContents.filter(f => !f.isImage && f.text);
-      if(tf.length){
-        const trim = !!ctx.trimFiles && isOld;
-        const filesBlock = tf.map(f => {
-          let t = f.text;
-          if(trim && t.length > 500) t = t.slice(0, 500) + '…(обрезано)';
-          return '\n\n--- Файл: ' + f.name + ' ---\n' + t;
-        }).join('');
-        const base = (m.content && !/^\((файлы|изображения)\)$/.test(m.content)) ? m.content : '';
-        content = base + filesBlock;
-      }
-
-      /* ─── картинки (для старых сообщений — выкидываем) ─── */
-      if(ctx.dropImages && isOld){
-        const hasImages = m.fileContents.some(f => f.isImage);
-        if(hasImages){
-          /* удаляем «(изображения)»-заглушку из текста */
-          content = content.replace(/^\(изображения\)\s*/, '').trim();
-          if(!content) content = '(изображение не передаётся в истории)';
-        }
-      }
-    }
-
-    return { role: m.role, content };
-  });
-
-  /* 4. Добавляем текущий вопрос (в исходном формате — текст или массив parts) */
-  result.push({ role: 'user', content: currentApiContent });
-
-  return result;
-}
-
-/**
- * Оценка «сколько будет отправлено» для отображения в модалке
- */
-function updateCtxStats(chat){
-  if(!chat) return;
-  const statEl = document.getElementById('ctxStats');
-  const estEl = document.getElementById('ctxEstimate');
-  if(!statEl || !estEl) return;
-
-  const past = chat.messages.filter(m => m.role && m.content);
-  const total = past.reduce((s, m) => s + estimateTokens(m.content), 0);
-  statEl.textContent = past.length + ' сообщ., ~' + total.toLocaleString('ru') + ' токенов';
-
-  /* Симулируем buildHistory с последним сообщением как «текущим» */
-  const last = past[past.length - 1] || { role:'user', content:'' };
-  const fakeAssistant = { role:'assistant', content:'' };
-  const built = buildHistory(chat, last, last.content || '', fakeAssistant);
-  const est = built.reduce((s, m) =>
-    s + estimateTokens(typeof m.content === 'string' ? m.content : JSON.stringify(m.content))
-  , 0);
-  estEl.textContent = '~' + est.toLocaleString('ru') + ' токенов';
-}
-
-/**
- * Бейдж на кнопке в шапке: показывает текущий режим
- */
-function updateContextBtn(){
-  const btn = document.getElementById('contextBtn');
-  const badge = document.getElementById('ctxBadge');
-  if(!btn || !badge) return;
-  const chat = getActiveChat();
-  const ctx = (chat && chat.context) || { mode:'full', depth:10 };
-  const labels = {
-    min: '0', normal: '6', coder: '10', full: '∞',
-    custom: String(ctx.depth || '⚙')
-  };
-  badge.textContent = labels[ctx.mode] || '∞';
-  btn.title = 'Контекст: ' + ctx.mode +
-    (ctx.mode === 'custom' ? ' (' + ctx.depth + ')' : '');
-}
-
-function openContext(){
-  const chat = getActiveChat();
-  if(!chat) return;
-  const ctx = chat.context || {
-    mode:'normal', depth:6, trimFiles:true, dropImages:true, showUsage:true
-  };
-  document.getElementById('ctxMode').value = ctx.mode || 'normal';
-  document.getElementById('ctxDepth').value = ctx.depth || 6;
-  document.getElementById('ctxTrimFiles').checked = !!ctx.trimFiles;
-  document.getElementById('ctxDropImages').checked = !!ctx.dropImages;
-  document.getElementById('ctxShowUsage').checked = ctx.showUsage !== false;
-  document.getElementById('ctxCustom').style.display =
-    (ctx.mode === 'custom') ? 'block' : 'none';
-  updateCtxStats(chat);
-  document.getElementById('contextModal').classList.add('show');
-}
-
-function closeContext(){
-  document.getElementById('contextModal').classList.remove('show');
-}
-
-function saveContext(){
-  const chat = getActiveChat();
-  if(!chat) return;
-  chat.context = {
-    mode: document.getElementById('ctxMode').value,
-    depth: parseInt(document.getElementById('ctxDepth').value, 10) || 6,
-    trimFiles: document.getElementById('ctxTrimFiles').checked,
-    dropImages: document.getElementById('ctxDropImages').checked,
-    showUsage: document.getElementById('ctxShowUsage').checked
-  };
-  dirtyChatIds.add(chat.id);
-  saveState();
-  updateContextBtn();
-  closeContext();
-  /* Перерендер, чтобы применился showUsage к старым ответам */
-  renderMessages();
-}
-
-
-/* ============================================================
-   12. ОТПРАВКА
-   ============================================================ */
-async function send(){
-  if(isStreaming) return;
-  const chat = getActiveChat();
-  if(!chat) return;
-  const text = $inp.value.trim();
-  if(!text && !pendingFiles.length) return;
-  if(!CONFIG.apiKey){
-    alert('Сначала открой ⚙ и вставь API-ключ');
-    openSettings(); return;
+  const key = getApiKey();
+  if (!key) {
+    openSettingsModal();
+    return;
   }
 
-  const hasImages = pendingFiles.some(f => f.isImage);
-  const textFiles = pendingFiles.filter(f => !f.isImage);
-  const images = pendingFiles.filter(f => f.isImage);
-
-  if(hasImages && NO_VISION_MODELS.test(chat.model)){
-    if(!confirm('Модель «' + chat.model + '» не поддерживает изображения.\n\nОтправить без картинок?')) return;
-  }
-  const sendImages = hasImages && !NO_VISION_MODELS.test(chat.model);
-
-  const userMsg = {
-    role: 'user',
-    content: text || (sendImages ? '(изображения)' : '(файлы)'),
-    files: pendingFiles.map(f => f.name),
-    fileContents: pendingFiles.map(f => f.isImage
-      ? { name: f.name, isImage: true, mime: f.mime, dataUrl: f.dataUrl }
-      : { name: f.name, text: f.text }
-    )
-  };
-  chat.messages.push(userMsg);
-  if(chat.messages.filter(m => m.role === 'user').length === 1){
-    updateChatTitle(chat.id, text || (pendingFiles[0] && pendingFiles[0].name) || 'Чат');
+  // создаём чат если нужно
+  if (!state.currentChatId) {
+    const chat = {
+      id: uid(),
+      title: text.slice(0, 60) || 'Новый чат',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      pinned: false,
+      source: 'local',
+      model: state.currentModel,
+    };
+    await idbPut(STORE_CHATS, chat);
+    state.chats.unshift(chat);
+    state.currentChatId = chat.id;
+    $('#chatTitle').textContent = chat.title;
+    renderChatList();
   }
 
-  let apiContent;
-  if(sendImages){
-    const parts = [];
-    if(text) parts.push({ type:'text', text: text });
-    if(textFiles.length){
-      const fb = textFiles.map(f => '\n\n--- Файл: ' + f.name + ' ---\n' + f.text).join('');
-      if(fb) parts.push({ type:'text', text: fb });
-    }
-    images.forEach(f => parts.push({ type:'image_url', image_url: { url: f.dataUrl } }));
-    apiContent = parts;
-  } else {
-    let fileBlock = '';
-    if(textFiles.length){
-      fileBlock = textFiles.map(f => '\n\n--- Файл: ' + f.name + ' ---\n' + f.text).join('');
-    }
-    apiContent = (text ? text + '\n' : '') + fileBlock;
-  }
-
-  pendingFiles = [];
-  $inp.value = '';
-  $inp.style.height = 'auto';
-  renderAttachPreview();
-  updateSendBtn();
-  renderMessages();
-  saveState();
-
-  isStreaming = true;
-  const stopWrapEl = document.getElementById('stopWrap');
-  if(stopWrapEl) stopWrapEl.classList.add('visible');
-
-  const assistantMsg = { role:'assistant', content:'', status:'thinking' };
-
-  chat.messages.push(assistantMsg);
-  dirtyChatIds.add(chat.id);
-  saveState();
-
-  const res = appendMessageEl('assistant', '', null, null, true);
-  const bubble = res.bubble;
-  const contentEl = res.contentEl;
-
-  const statusEl = document.createElement('div');
-  statusEl.className = 'typing';
-  statusEl.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
-  bubble.appendChild(statusEl);
-
-  let acc = '';
-let rafId = null;
-let saveTimer = null;
-let lastRenderAt = 0;
-let streamUsage = null; // usage из последнего чанка
-
-
-  function flush(){
-    if(rafId) return;
-    rafId = requestAnimationFrame(() => {
-      rafId = null;
-      assistantMsg.content = acc;
-      if(acc) assistantMsg.status = 'streaming';
-      const now = Date.now();
-      if(contentEl && (now - lastRenderAt > 100 || assistantMsg.status !== 'streaming')){
-        lastRenderAt = now;
-        contentEl.innerHTML = renderMarkdownSafe(acc);
-      }
-      scrollToBottom();
-      if(!saveTimer){ saveTimer = setTimeout(() => { saveTimer = null; saveState(); }, 500); }
+  // сохраняем вложения в files store
+  const files = [];
+  for (const a of state.attachments) {
+    const rec = {
+      id: a.id,
+      chatId: state.currentChatId,
+      name: a.name,
+      size: a.size,
+      mime: a.mime,
+      isImage: a.isImage,
+      dataUrl: a.dataUrl,
+      content: a.content,
+    };
+    await idbPut(STORE_FILES, rec);
+    files.push({
+      id: a.id,
+      name: a.name,
+      size: a.size,
+      mime: a.mime,
+      isImage: a.isImage,
+      content: a.content,
     });
   }
 
-  let lastChunkAt = Date.now();
-  const controller = new AbortController();
-  currentAbort = controller;
-  const silenceWatch = setInterval(() => {
-    if(Date.now() - lastChunkAt > 180000){
-      if(statusEl.parentNode) statusEl.textContent = 'долго нет ответа — прерываю';
-      controller.abort(); clearInterval(silenceWatch);
+  // user message
+  const userMsg = {
+    id: uid(),
+    chatId: state.currentChatId,
+    role: 'user',
+    content: text,
+    files,
+    timestamp: Date.now(),
+  };
+  await idbPut(STORE_MESSAGES, userMsg);
+  state.messages.push(userMsg);
+  state.allMessagesCache.push(userMsg);
+  state.renderedCount = Math.min(state.renderedCount + 1, state.allMessagesCache.length);
+
+  // clear input
+  inp.value = '';
+  autoGrow(inp);
+  state.attachments = [];
+  renderAttachPreview();
+  updateSendBtn();
+  localStorage.removeItem(LS_DRAFT);
+
+  renderMessages();
+  setTimeout(() => scrollToBottom(true), 30);
+
+  // строим контекст
+  const ctxCount = state.ctxCount;
+  const history = state.allMessagesCache
+    .filter(m => m.role === 'user' || m.role === 'assistant')
+    .slice(-ctxCount * 2);
+
+  const apiMessages = [{ role: 'system', content: 'Отвечай на русском языке. Форматируй ответ markdown.' }];
+  history.forEach(m => {
+    let content = m.content || '';
+    if (m.files && m.files.length) {
+      const fileParts = m.files.map(f => {
+        if (f.isImage) return `[Изображение: ${f.name}]`;
+        return `\n\nФайл "${f.name}":\n\`\`\`\n${(f.content || '').slice(0, 20000)}\n\`\`\``;
+      }).join('');
+      content = content + fileParts;
     }
-  }, 5000);
+    apiMessages.push({ role: m.role, content });
+  });
+
+  // ai placeholder
+  const aiMsg = {
+    id: uid(),
+    chatId: state.currentChatId,
+    role: 'assistant',
+    content: '',
+    thinking: '',
+    timestamp: Date.now() + 1,
+    model: state.currentModel,
+  };
+
+  state.loading = true;
+  state.abortController = new AbortController();
+  updateSendBtn();
+  $('#stopWrap').classList.add('visible');
+
+  const aiEl = buildMessageEl(aiMsg);
+  aiEl.classList.add('streaming');
+  const wrap = $('#messages .msg-wrap');
+  if (wrap) wrap.appendChild(aiEl);
+  else {
+    renderMessages();
+    const w = $('#messages .msg-wrap');
+    if (w) w.appendChild(aiEl);
+  }
+  setTimeout(() => scrollToBottom(true), 30);
+
+  const contentEl = aiEl.querySelector('.md-content');
 
   try {
-    const history = buildHistory(chat, userMsg, apiContent, assistantMsg);
-
-
-
-    const resp = await fetch(CONFIG.apiUrl.replace(/\/+$/, '') + '/chat/completions', {
+    const resp = await fetch(API_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + CONFIG.apiKey
+        'Authorization': 'Bearer ' + key,
       },
-      body: JSON.stringify({ model: chat.model, messages: history, stream: true }),
-      signal: controller.signal
+      body: JSON.stringify({
+        model: state.currentModel,
+        messages: apiMessages,
+        stream: true,
+        temperature: 1.0,
+      }),
+      signal: state.abortController.signal,
     });
 
-    if(!resp.ok){
-      const errText = await resp.text();
-      throw new Error('HTTP ' + resp.status + ': ' + errText.slice(0, 500));
+    if (!resp.ok) {
+      let errTxt = 'HTTP ' + resp.status;
+      try { const j = await resp.json(); errTxt = j.error?.message || errTxt; } catch (_) {}
+      throw new Error(errTxt);
     }
-    if(!resp.body) throw new Error('Пустой ответ');
 
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
-    lastChunkAt = Date.now();
+    let fullContent = '';
+    let fullThinking = '';
+    let throttleTimer = null;
+    let pendingRender = false;
 
-    while(true){
-      const rd = await reader.read();
-      if(rd.done) break;
-      lastChunkAt = Date.now();
-      buffer += decoder.decode(rd.value, { stream: true });
+    const flushRender = () => {
+      pendingRender = false;
+      if (fullThinking) {
+        let det = aiEl.querySelector('.thinking-block');
+        if (!det) {
+          det = document.createElement('details');
+          det.className = 'thinking-block';
+          det.open = state.showThinking;
+          const sum = document.createElement('summary');
+          sum.textContent = 'Размышления';
+          det.appendChild(sum);
+          const inner = document.createElement('div');
+          inner.className = 'thinking-content';
+          det.appendChild(inner);
+          contentEl.parentElement.insertBefore(det, contentEl);
+        }
+        det.querySelector('.thinking-content').textContent = fullThinking;
+      }
+      contentEl.innerHTML = renderMarkdown(fullContent);
+      postProcessMarkdown(contentEl);
+      scrollToBottom(false);
+    };
+
+    const scheduleRender = () => {
+      if (pendingRender) return;
+      pendingRender = true;
+      if (throttleTimer) clearTimeout(throttleTimer);
+      throttleTimer = setTimeout(flushRender, 50);
+    };
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split('\n');
       buffer = lines.pop() || '';
-      for(let i = 0; i < lines.length; i++){
-        const trimmed = lines[i].trim();
-        if(!trimmed.startsWith('data:')) continue;
-        const data = trimmed.slice(5).trim();
-        if(data === '[DONE]') continue;
-  try {
-  const json = JSON.parse(data);
-  if(json.error) throw new Error(json.error.message || JSON.stringify(json.error));
-  if(json.usage) streamUsage = json.usage;
-  const choice = json.choices && json.choices[0];
-  const delta = (choice && choice.delta && choice.delta.content) || '';
-  if(delta){ acc += delta; assistantMsg.status = 'streaming'; flush(); }
-} catch(e){}
-
-      }
-    }
-
-    if(buffer.trim().startsWith('data:')){
-      const data = buffer.trim().slice(5).trim();
-      if(data && data !== '[DONE]'){
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t.startsWith('data:')) continue;
+        const data = t.slice(5).trim();
+        if (data === '[DONE]') continue;
         try {
-          const json = JSON.parse(data);
-          const choice = json.choices && json.choices[0];
-          const delta = (choice && choice.delta && choice.delta.content) || '';
-          if(delta) acc += delta;
-        } catch(_){}
+          const j = JSON.parse(data);
+          const delta = j.choices?.[0]?.delta;
+          if (!delta) continue;
+          if (delta.reasoning_content) fullThinking += delta.reasoning_content;
+          if (delta.content) fullContent += delta.content;
+          scheduleRender();
+        } catch (_) {}
       }
     }
+    flushRender();
 
-    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
-    if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
-    assistantMsg.content = acc;
-    assistantMsg.status = 'done';
-    assistantMsg.aborted = false;
-    assistantMsg.errorText = undefined;
+    aiMsg.content = fullContent;
+    aiMsg.thinking = fullThinking;
+    aiMsg.timestamp = Date.now();
+    await idbPut(STORE_MESSAGES, aiMsg);
+    state.messages.push(aiMsg);
+    state.allMessagesCache.push(aiMsg);
 
-    /* Сохраняем usage и считаем стоимость */
-    if(streamUsage){
-      assistantMsg.usage = {
-        prompt_tokens: streamUsage.prompt_tokens || 0,
-        completion_tokens: streamUsage.completion_tokens || 0,
-        total_tokens: streamUsage.total_tokens || 0
-      };
-      const cost = calcCost(chat.model, assistantMsg.usage.prompt_tokens, assistantMsg.usage.completion_tokens);
-      if(cost > 0){
-        assistantMsg.cost = cost;
-        sessionSpent += cost;
-        renderBalanceBox();
-      }
+    // обновим updatedAt чата
+    const chat = state.chats.find(c => c.id === state.currentChatId);
+    if (chat) {
+      chat.updatedAt = Date.now();
+      await idbPut(STORE_CHATS, chat);
     }
-
-    dirtyChatIds.add(chat.id);
-    saveState();
-
-    if(contentEl){
-      contentEl.innerHTML = renderMarkdownSafe(acc);
-      lazyHighlightAllIn(contentEl);
-      /* Панель метаданных под сообщением */
-      appendMsgMeta(bubble, assistantMsg);
+    renderChatList();
+  } catch (e) {
+    if (e.name === 'AbortError') {
+      aiMsg.content = (aiMsg.content || contentEl.textContent) + '\n\n*[остановлено]*';
+      aiMsg.timestamp = Date.now();
+      await idbPut(STORE_MESSAGES, aiMsg);
+      state.messages.push(aiMsg);
+      state.allMessagesCache.push(aiMsg);
+      contentEl.innerHTML = renderMarkdown(aiMsg.content);
+      postProcessMarkdown(contentEl);
+    } else {
+      const errMsg = e.message || String(e);
+      const err = document.createElement('div');
+      err.className = 'error';
+      err.textContent = 'Ошибка: ' + errMsg;
+      contentEl.parentElement.appendChild(err);
+      aiMsg.error = errMsg;
+      aiMsg.timestamp = Date.now();
+      await idbPut(STORE_MESSAGES, aiMsg);
+      state.messages.push(aiMsg);
+      state.allMessagesCache.push(aiMsg);
     }
-
-    if(statusEl.parentNode) statusEl.remove();
-    scrollToBottom();
-    /* Иногда освежим баланс — не чаще раза в 30 сек */
-    maybeRefreshBalance();
-
-  } catch(err){
-    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
-    if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
-    const errMsg = (err && err.message) ? err.message : String(err || 'неизвестная ошибка');
-    assistantMsg.content = acc;
-    assistantMsg.status = 'error';
-    assistantMsg.aborted = (err && err.name === 'AbortError') || /abort/i.test(errMsg);
-    assistantMsg.errorText = errMsg;
-    dirtyChatIds.add(chat.id);
-    saveState();
-
-    if(contentEl){
-      contentEl.innerHTML = renderMarkdownSafe(acc) +
-        '<div class="error">' + (assistantMsg.aborted
-          ? '⚠ Остановлено'
-          : '⚠ Ошибка: ' + escapeHtml(errMsg)) + '</div>';
-    }
-    if(statusEl.parentNode) statusEl.remove();
-    scrollToBottom();
-  }      finally {
-    clearInterval(silenceWatch);
-    currentAbort = null;
-    isStreaming = false;
-    const sw = document.getElementById('stopWrap');
-    if(sw) sw.classList.remove('visible');
-    updateSendBtn();
-    updateScrollBtn();
-  }
-
-
-}
-
-function stopStreaming(){
-  if(currentAbort){ try { currentAbort.abort(); } catch(e){} }
-}
-
-/* ============================================================
-   13. КОПИРОВАНИЕ КОДА
-   ============================================================ */
-document.addEventListener('click', e => {
-  const btn = e.target.closest('.code-actions button');
-  if(!btn) return;
-  const block = btn.closest('.code-block');
-  if(!block) return;
-  const code = block.querySelector('pre code');
-  if(!code) return;
-  const act = btn.getAttribute('data-act');
-  if(act === 'copy'){
-    const text = code.textContent;
-    const done = () => {
-      btn.innerHTML = '<svg class="icon icon-sm"><use href="#i-check"/></svg><span>Copied</span>';
-      setTimeout(() => {
-        btn.innerHTML = '<svg class="icon icon-sm"><use href="#i-copy"/></svg><span>Copy</span>';
-      }, 1200);
-    };
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done).catch(() => { fallbackCopy(text); done(); });
-    } else { fallbackCopy(text); done(); }
-  } else if(act === 'preview'){
-    openPreview('preview.html', code.textContent);
-  }
-});
-
-function fallbackCopy(text){
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.style.position = 'fixed'; ta.style.opacity = '0';
-  document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); } catch(_){}
-  document.body.removeChild(ta);
-}
-
-/* ============================================================
-   14. ПРЕВЬЮ
-   ============================================================ */
-function openPreview(name, html){
-  $('previewName').textContent = name;
-  $('allowJs').checked = false;
-  const frame = $('previewFrame');
-  frame.setAttribute('sandbox', '');
-  frame.srcdoc = html;
-  $('previewModal').classList.add('show');
-}
-function closePreview(){
-  $('previewModal').classList.remove('show');
-  $('previewFrame').srcdoc = '';
-}
-function reloadPreview(){
-  const frame = $('previewFrame');
-  const html = frame.srcdoc;
-  frame.srcdoc = '';
-  setTimeout(() => { frame.srcdoc = html; }, 50);
-}
-
-/* ============================================================
-   15. МОДАЛКА ИЗОБРАЖЕНИЯ
-   ============================================================ */
-function openImg(src){
-  $('imgModalPic').src = src;
-  $('imgModal').classList.add('show');
-}
-function closeImg(){
-  $('imgModal').classList.remove('show');
-  $('imgModalPic').src = '';
-}
-
-/* ============================================================
-   16. НАСТРОЙКИ
-   ============================================================ */
-function openSettings(){
-  $('cfgUrl').value = CONFIG.apiUrl;
-  $('cfgKey').value = CONFIG.apiKey;
-  $('cfgModels').value = getModelsList().join(', ');
-  /* Цены в формате "model1:prompt:completion,model2:prompt:completion"
-     либо упрощённо — для всех моделей: "prompt:0.28,completion:0.42" */
-  const priceParts = [];
-  if(CONFIG.prices){
-    for(const [model, p] of Object.entries(CONFIG.prices)){
-      if(p && (p.prompt != null || p.completion != null)){
-        priceParts.push(model + ':' + (p.prompt||0) + ':' + (p.completion||0));
-      }
-    }
-  }
-  $('cfgPrices').value = priceParts.join(', ');
-  $('cfgPreset').value = '';
-  $('settingsModal').classList.add('show');
-}
-
-function closeSettings(){ $('settingsModal').classList.remove('show'); }
-function saveSettings(){
-  const url = $('cfgUrl').value.trim() || DEFAULTS.apiUrl;
-  const key = $('cfgKey').value.trim();
-  const models = $('cfgModels').value.split(',').map(s => s.trim()).filter(Boolean);
-
-  /* Парсим цены: "deepseek-chat:0.28:0.42, deepseek-reasoner:0.55:2.19" */
-  const prices = {};
-  const pricesRaw = ($('cfgPrices').value || '').trim();
-  if(pricesRaw){
-    pricesRaw.split(',').forEach(part => {
-      const seg = part.trim().split(':').map(s => s.trim());
-      if(seg.length === 3 && seg[0]){
-        prices[seg[0]] = {
-          prompt: parseFloat(seg[1]) || 0,
-          completion: parseFloat(seg[2]) || 0
-        };
-      }
-    });
-  }
-
-  CONFIG = {
-    apiUrl: url,
-    apiKey: key,
-    models: models.length ? models : DEFAULTS.models,
-    prices: prices
-  };
-  saveConfigToLS(CONFIG);
-
-  const active = getActiveChat();
-  initModels(active ? active.model : null);
-  if(active && CONFIG.models.indexOf(active.model) === -1){
-    active.model = CONFIG.models[0];
-    dirtyChatIds.add(active.id);
-    saveState();
-  }
-  updateHeader();
-  closeSettings();
-  /* Сброс баланса при смене ключа */
-  currentBalance = null;
-  renderBalanceBox();
-  /* Освежим баланс если есть ключ */
-  if(CONFIG.apiKey){ lastBalanceRefresh = 0; refreshBalance(); }
-
-}
-/* ============================================================
-   МЕНЮ «⋯» В ФУТЕРЕ САЙДБАРА
-   ============================================================ */
-function toggleSbMenu(force){
-  const menu = document.getElementById('sbMenu');
-  const btn = document.getElementById('moreBtn');
-  if(!menu || !btn) return;
-  const willOpen = (force === undefined) ? !menu.classList.contains('show') : !!force;
-  if(willOpen){
-    menu.classList.add('show');
-    btn.classList.add('active');
-  } else {
-    menu.classList.remove('show');
-    btn.classList.remove('active');
-  }
-}
-
-function closeSbMenu(){
-  toggleSbMenu(false);
-}
-
-/* ============================================================
-   БАЛАНС И СТОИМОСТЬ
-   ============================================================ */
-function getPriceFor(model){
-  const p = (CONFIG.prices && CONFIG.prices[model]) || null;
-  if(!p) return null;
-  return {
-    prompt: Number(p.prompt) || 0,
-    completion: Number(p.completion) || 0
-  };
-}
-
-function calcCost(model, promptTokens, completionTokens){
-  const p = getPriceFor(model);
-  if(!p) return 0;
-  return (promptTokens * p.prompt + completionTokens * p.completion) / 1_000_000;
-}
-
-function fmtUsd(v){
-  if(v == null || !isFinite(v)) return '—';
-  if(v === 0) return '$0.00';
-  if(v < 0.01) return '$' + v.toFixed(4);
-  if(v < 1) return '$' + v.toFixed(3);
-  return '$' + v.toFixed(2);
-}
-
-function renderBalanceBox(){
-  const b = $('balanceVal');
-  const s = $('spentVal');
-  if(b) b.textContent = currentBalance == null ? '—' : fmtUsd(currentBalance);
-  if(s) s.textContent = sessionSpent > 0 ? fmtUsd(sessionSpent) : '$0.00';
-  const box = $('balanceBox');
-  if(box) box.title = 'Баланс: ' + (currentBalance == null ? '?' : fmtUsd(currentBalance)) +
-                      '\nПотрачено за сессию: ' + fmtUsd(sessionSpent);
-}
-
-/* Баланс DeepSeek: /user/balance */
-async function refreshBalance(){
-  if(!CONFIG.apiKey) return;
-  const box = $('balanceBox');
-  if(box) box.classList.add('loading');
-  try {
-    const base = CONFIG.apiUrl.replace(/\/+$/, '');
-    // DeepSeek поддерживает /user/balance
-    if(!/deepseek\.com/i.test(base)){ renderBalanceBox(); return; }
-    const resp = await fetch(base + '/user/balance', {
-      headers: { 'Authorization': 'Bearer ' + CONFIG.apiKey }
-    });
-    if(!resp.ok){ renderBalanceBox(); return; }
-    const data = await resp.json();
-    let total = null;
-    if(Array.isArray(data.balance_infos)){
-      total = data.balance_infos.reduce((sum, b) => sum + Number(b.total_balance || 0), 0);
-    } else if(data.total_balance != null){
-      total = Number(data.total_balance);
-    }
-    currentBalance = isFinite(total) ? total : null;
-  } catch(e){
-    console.warn('balance:', e);
   } finally {
-    if(box) box.classList.remove('loading');
-    renderBalanceBox();
+    state.loading = false;
+    state.abortController = null;
+    updateSendBtn();
+    $('#stopWrap').classList.remove('visible');
+    aiEl.classList.remove('streaming');
+    scrollToBottom(false);
+    updateBalance();
   }
 }
 
-/* ============================================================
-   МЕТА ПОСЛЕ СООБЩЕНИЯ (usage + cost) + Throttle баланса
-   ============================================================ */
-let lastBalanceRefresh = 0;
-function appendMsgMeta(bubble, msg){
-  if(!bubble || !msg) return;
-  if(bubble.querySelector('.msg-meta')) return;
-  const chat = getActiveChat();
-  if(chat && chat.context && chat.context.showUsage === false) return;
-  const u = msg.usage;
-  if(!u && !msg.cost) return;
-  const meta = document.createElement('div');
-  meta.className = 'msg-meta';
-  const parts = [];
-  if(u){
-    parts.push('↑ ' + (u.prompt_tokens||0));
-    parts.push('↓ ' + (u.completion_tokens||0));
-    if(u.total_tokens) parts.push('∑ ' + u.total_tokens);
+function stopGeneration() {
+  if (state.abortController) state.abortController.abort();
+}
+
+// ═══════════════════ SCROLL ═══════════════════
+let _userScrolledUp = false;
+function initScroll() {
+  const cont = $('#messages');
+  const btn = $('#scrollDownBtn');
+  if (!cont) return;
+  cont.addEventListener('scroll', () => {
+    const nearBottom = cont.scrollHeight - cont.scrollTop - cont.clientHeight < 80;
+    _userScrolledUp = !nearBottom;
+    if (btn) btn.classList.toggle('visible', !nearBottom);
+  }, { passive: true });
+  if (btn) btn.addEventListener('click', () => scrollToBottom(true));
+}
+function scrollToBottom(smooth) {
+  const cont = $('#messages');
+  if (!cont) return;
+  if (_userScrolledUp && !smooth) return;
+  cont.scrollTo({ top: cont.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+}
+
+// ═══════════════════ BALANCE ═══════════════════
+async function updateBalance() {
+  const key = getApiKey();
+  const el = $('#balanceVal');
+  if (!el) return;
+  if (!key) { el.textContent = '—'; return; }
+  try {
+    const r = await fetch(BALANCE_URL, { headers: { 'Authorization': 'Bearer ' + key } });
+    if (!r.ok) { el.textContent = '—'; return; }
+    const j = await r.json();
+    const b = j.balance_infos?.[0];
+    if (b) {
+      const num = parseFloat(b.total_balance);
+      el.textContent = num.toFixed(2) + ' ' + (b.currency || '');
+    } else el.textContent = '0.00';
+  } catch (_) { el.textContent = '—'; }
+}
+
+// ═══════════════════ FOLDER (FS Access) ═══════════════════
+async function connectFolder() {
+  try {
+    const h = await window.showDirectoryPicker({ mode: 'readwrite' });
+    state.folderHandle = h;
+    state.folderStatus = 'connected';
+    await idbPut(STORE_META, { key: 'folderHandle', value: h });
+    updateFolderStatus();
+  } catch (e) {
+    if (e.name !== 'AbortError') {
+      state.folderStatus = 'error';
+      updateFolderStatus();
+    }
   }
-  if(msg.cost) parts.push(fmtUsd(msg.cost));
-  meta.textContent = parts.join('  ·  ');
-  bubble.appendChild(meta);
+}
+async function disconnectFolder() {
+  state.folderHandle = null;
+  state.folderStatus = 'idle';
+  await idbDelete(STORE_META, 'folderHandle');
+  updateFolderStatus();
+}
+async function tryRestoreFolder() {
+  try {
+    const rec = await idbGet(STORE_META, 'folderHandle');
+    if (!rec || !rec.value) return;
+    const perm = await rec.value.queryPermission({ mode: 'readwrite' });
+    if (perm === 'granted') {
+      state.folderHandle = rec.value;
+      state.folderStatus = 'connected';
+    } else {
+      state.folderHandle = rec.value;
+      state.folderStatus = 'pending';
+    }
+    updateFolderStatus();
+  } catch (_) {}
+}
+async function syncToFolder() {
+  if (!state.folderHandle || state.folderStatus !== 'connected') return;
+  try {
+    const fileH = await state.folderHandle.getFileHandle('chats.json', { create: true });
+    const w = await fileH.createWritable();
+    const data = {
+      version: 1,
+      exportedAt: Date.now(),
+      chats: state.chats,
+      messages: state.allMessagesCache,
+    };
+    await w.write(JSON.stringify(data, null, 2));
+    await w.close();
+  } catch (_) {}
 }
 
-function maybeRefreshBalance(){
-  const now = Date.now();
-  if(now - lastBalanceRefresh < 30000) return;
-  lastBalanceRefresh = now;
-  refreshBalance();
+// ═══════════════════ MODALS ═══════════════════
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.add('visible');
 }
-
-
-/* ============================================================
-   17. УДАЛЕНИЕ
-   ============================================================ */
-function askDelete(id, title){
-  deleteTargetId = id;
-  $('deleteText').textContent = 'Удалить «' + title + '»? Действие необратимо.';
-  $('deleteModal').classList.add('show');
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.remove('visible');
 }
-function closeDelete(){
-  deleteTargetId = null;
-  $('deleteModal').classList.remove('show');
+function openSettingsModal() {
+  $('#apiKeyInput').value = getApiKey();
+  $('#defaultModelInput').value = getDefaultModel();
+  openModal('settingsModal');
 }
-
-/* ============================================================
-   18. ЭКСПОРТ (наш) / ИМПОРТ (с режимами)
-   ============================================================ */
-function exportChats(){
-  const payload = {
-    version: 2, exportedAt: new Date().toISOString(),
-    config: { apiUrl: CONFIG.apiUrl, models: CONFIG.models },
-    chats: state.chats,
-    activeId: state.activeId
+function openConfirm(title, text, onOk) {
+  $('#confirmTitle').textContent = title;
+  $('#confirmText').textContent = text;
+  const ok = $('#confirmOk');
+  const handler = async () => {
+    ok.removeEventListener('click', handler);
+    closeModal('confirmModal');
+    await onOk();
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+  ok.addEventListener('click', handler);
+  openModal('confirmModal');
+}
+function openImgModal(src) {
+  $('#imgPreview').src = src;
+  openModal('imgModal');
+}
+async function openFilePreview(f) {
+  const rec = await idbGet(STORE_FILES, f.id);
+  if (!rec) return;
+  $('#previewName').textContent = rec.name;
+  const iframe = $('#previewFrame');
+  const raw = $('#previewRaw');
+  const render = (showRaw) => {
+    if (showRaw) {
+      iframe.srcdoc = `<pre style="padding:12px;white-space:pre-wrap;font-family:monospace;">${escHtml(rec.content || '')}</pre>`;
+    } else if (/\.(html?|svg)$/i.test(rec.name) || rec.mime === 'text/html') {
+      iframe.srcdoc = rec.content || '';
+    } else {
+      iframe.srcdoc = `<pre style="padding:12px;white-space:pre-wrap;font-family:monospace;">${escHtml(rec.content || '')}</pre>`;
+    }
+  };
+  render(false);
+  raw.checked = false;
+  raw.onchange = () => render(raw.checked);
+  openModal('previewModal');
+}
+
+// ═══════════════════ DELETE / CLEAR ═══════════════════
+async function deleteChat(id) {
+  openConfirm('Удалить чат?', 'Чат и все сообщения будут удалены.', async () => {
+    await idbDelete(STORE_CHATS, id);
+    await idbDeleteByChatId(STORE_MESSAGES, id);
+    await idbDeleteByChatId(STORE_FILES, id);
+    state.chats = state.chats.filter(c => c.id !== id);
+    if (state.currentChatId === id) {
+      state.currentChatId = null;
+      state.messages = [];
+      state.allMessagesCache = [];
+      $('#chatTitle').textContent = '';
+      renderMessages();
+    }
+    renderChatList();
+    syncToFolder();
+  });
+}
+
+async function bulkDelete() {
+  if (!state.selectedChatIds.size) return;
+  openModal('bulkDeleteModal');
+}
+
+async function doBulkDelete() {
+  const ids = [...state.selectedChatIds];
+  for (const id of ids) {
+    await idbDelete(STORE_CHATS, id);
+    await idbDeleteByChatId(STORE_MESSAGES, id);
+    await idbDeleteByChatId(STORE_FILES, id);
+  }
+  state.chats = state.chats.filter(c => !ids.includes(c.id));
+  if (ids.includes(state.currentChatId)) {
+    state.currentChatId = null;
+    state.messages = [];
+    state.allMessagesCache = [];
+    $('#chatTitle').textContent = '';
+    renderMessages();
+  }
+  exitSelectMode();
+  renderChatList();
+  closeModal('bulkDeleteModal');
+  syncToFolder();
+}
+
+async function clearAll() {
+  openConfirm('Очистить всё?', 'Все чаты, сообщения и файлы будут удалены безвозвратно.', async () => {
+    await idbClear(STORE_CHATS);
+    await idbClear(STORE_MESSAGES);
+    await idbClear(STORE_FILES);
+    state.chats = [];
+    state.messages = [];
+    state.allMessagesCache = [];
+    state.currentChatId = null;
+    $('#chatTitle').textContent = '';
+    renderMessages();
+    renderChatList();
+  });
+}
+
+// ═══════════════════ EXPORT / IMPORT ═══════════════════
+function exportChats() {
+  const data = {
+    version: 1,
+    exportedAt: Date.now(),
+    chats: state.chats,
+    messages: state.allMessagesCache,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'ai-chats-' + new Date().toISOString().slice(0,10) + '.json';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  a.download = `chats_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function importChats(file){
-  const reader = new FileReader();
-  reader.onload = function(e){
+function importChats() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,application/json';
+  inp.onchange = async () => {
+    const f = inp.files?.[0];
+    if (!f) return;
     try {
-      const parsed = JSON.parse(e.target.result);
-      if(!parsed.chats || !Array.isArray(parsed.chats)) throw new Error('Нет поля chats');
-      const clean = parsed.chats
-        .filter(c => c && typeof c.id === 'string' && Array.isArray(c.messages))
-        .map(c => ({
-          id: c.id,
-          title: typeof c.title === 'string' ? c.title : 'Импортированный чат',
-          model: typeof c.model === 'string' ? c.model : getModelsList()[0],
-          messages: c.messages.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string'),
-          createdAt: c.createdAt || Date.now(),
-          pinned: !!c.pinned,
-          source: c.source || 'local'
-        }));
-      if(!clean.length) throw new Error('Нет валидных чатов');
-
-      const existingIds = new Set(state.chats.map(c => c.id));
-      const duplicates = clean.filter(c => existingIds.has(c.id));
-      const fresh = clean.filter(c => !existingIds.has(c.id));
-
-      let mode;
-      if(duplicates.length === 0){ mode = 'add'; }
-      else {
-        const answer = prompt(
-          'В файле ' + clean.length + ' чат(ов).\n\n' +
-          '• Новых: ' + fresh.length + '\n' +
-          '• Дубликатов: ' + duplicates.length + '\n\n' +
-          'Режим:\n' +
-          '  add   — только новые\n' +
-          '  merge — дубликаты заменить\n' +
-          '  copy  — дубликаты как копии\n' +
-          '  replace — заменить всё\n' +
-          '  (Пусто — отмена)',
-          'add'
-        );
-        if(!answer) return;
-        mode = answer.trim().toLowerCase();
-        if(!['add','merge','copy','replace'].includes(mode)){
-          alert('Неизвестный режим: ' + mode); return;
+      const txt = await f.text();
+      const data = JSON.parse(txt);
+      if (!data.chats || !Array.isArray(data.chats)) throw new Error('Некорректный формат');
+      for (const c of data.chats) {
+        await idbPut(STORE_CHATS, c);
+      }
+      if (data.messages && Array.isArray(data.messages)) {
+        for (const m of data.messages) {
+          const exists = await idbGet(STORE_MESSAGES, m.id);
+          if (!exists) await idbPut(STORE_MESSAGES, m);
         }
       }
-
-      let addedCount = 0, replacedCount = 0, skippedCount = 0;
-
-      if(mode === 'replace'){
-        state.chats = clean;
-        state.activeId = parsed.activeId || (clean[0] && clean[0].id);
-        clean.forEach(c => dirtyChatIds.add(c.id));
-        addedCount = clean.length;
-      } else {
-        const idMap = new Map(state.chats.map(c => [c.id, c]));
-        clean.forEach(imp => {
-          if(!idMap.has(imp.id)){
-            state.chats.unshift(imp);
-            idMap.set(imp.id, imp);
-            dirtyChatIds.add(imp.id);
-            addedCount++;
-          } else {
-            if(mode === 'add'){ skippedCount++; }
-            else if(mode === 'merge'){
-              const idx = state.chats.findIndex(c => c.id === imp.id);
-              if(idx !== -1) state.chats[idx] = imp;
-              dirtyChatIds.add(imp.id);
-              replacedCount++;
-            } else if(mode === 'copy'){
-              const newId = uid();
-              const copy = JSON.parse(JSON.stringify(imp));
-              copy.id = newId;
-              copy.title = (imp.title || 'Чат') + ' (копия)';
-              copy.pinned = false;
-              state.chats.unshift(copy);
-              dirtyChatIds.add(newId);
-              addedCount++;
-            }
-          }
-        });
-        if(!state.activeId || !state.chats.find(c => c.id === state.activeId)){
-          state.activeId = state.chats[0] ? state.chats[0].id : null;
-        }
-      }
-
-      saveState(); renderChatList(); renderMessages(); updateHeader();
-
-      const msg = '✅ Импорт (' + mode + '):\n' +
-        '  Добавлено: ' + addedCount + '\n' +
-        (replacedCount ? '  Заменено: ' + replacedCount + '\n' : '') +
-        (skippedCount ? '  Пропущено: ' + skippedCount + '\n' : '');
-      console.log(msg);
-      if(replacedCount || skippedCount || mode === 'replace'){ alert(msg); }
-
-    } catch(err){
-      alert('Ошибка импорта: ' + (err.message || err));
-    }
-  };
-  reader.readAsText(file);
-}
-
-/* ============================================================
-   19. ИМПОРТ DEEPSEEK (ZIP)
-   ============================================================ */
-function convertDeepSeekSession(session){
-  const msgs = [];
-  (session.messages || []).forEach(m => {
-    if(m.status === 'INCOMPLETE') return;
-    const role = (m.role || '').toLowerCase();
-    if(role !== 'user' && role !== 'assistant') return;
-    let text = '';
-    (m.fragments || []).forEach(f => {
-      if(f.type === 'REQUEST' || f.type === 'RESPONSE'){
-        text += (f.content || '');
-      }
-    });
-    if(!text.trim()) return;
-    msgs.push({
-      role: role, content: text, files: [], fileContents: [],
-      status: 'done',
-      timestamp: m.inserted_at ? Date.parse(m.inserted_at) : undefined
-    });
-  });
-  if(!msgs.length) return null;
-  return {
-    id: 'ds-' + (session.id || uid()),
-    title: session.title || 'DeepSeek чат',
-    model: getModelsList()[0],
-    messages: msgs,
-    createdAt: session.inserted_at ? Date.parse(session.inserted_at) : Date.now(),
-    pinned: !!session.pinned,
-    source: 'deepseek'
-  };
-}
-
-async function importDeepSeekZip(file){
-  if(!window.JSZip){
-    alert('JSZip не загружен. Проверьте интернет.');
-    return;
-  }
-  try {
-    const zip = await JSZip.loadAsync(file);
-    const chatFiles = [];
-    const indexFile = zip.file('chat_session_index.json');
-
-    let indexMap = {};
-    if(indexFile){
-      try {
-        const idxText = await indexFile.async('text');
-        const idxArr = JSON.parse(idxText);
-        if(Array.isArray(idxArr)){
-          idxArr.forEach(item => { if(item && item.id) indexMap[item.id] = item; });
-        }
-      } catch(e){ console.warn('index:', e); }
-    }
-
-    for(const path of Object.keys(zip.files)){
-      if(!path.endsWith('.json')) continue;
-      const base = path.split('/').pop();
-      if(base === 'manifest.json' || base === 'user.json' ||
-         base === 'chat_session_index.json') continue;
-      chatFiles.push(path);
-    }
-
-    if(!chatFiles.length){
-      alert('В ZIP не найдено чатов.\n\n' +
-            'Убедитесь, что это экспорт из chat.deepseek.com.');
-      return;
-    }
-
-    console.log('Файлов чатов в архиве:', chatFiles.length);
-
-    const limit = prompt(
-      'Найдено чатов в архиве: ' + chatFiles.length + '\n\n' +
-      'Сколько импортировать? (число или "все")\n\n' +
-      '⚠️ Если много — начните с 10-20 для проверки.',
-      '10'
-    );
-    if(!limit) return;
-    const maxCount = limit.toLowerCase() === 'все'
-      ? chatFiles.length
-      : Math.min(parseInt(limit, 10) || 10, chatFiles.length);
-
-    const imported = [];
-    const errors = [];
-
-    for(let i = 0; i < maxCount; i++){
-      const path = chatFiles[i];
-      try {
-        const text = await zip.file(path).async('text');
-        const session = JSON.parse(text);
-        if(!session || !Array.isArray(session.messages)) continue;
-
-        const chat = convertDeepSeekSession(session);
-        if(!chat) continue;
-
-        if(indexMap[session.id]){
-          if(indexMap[session.id].title) chat.title = indexMap[session.id].title;
-          chat.pinned = !!indexMap[session.id].pinned;
-        }
-        imported.push(chat);
-        if((i + 1) % 10 === 0 || i === maxCount - 1){
-          console.log(`  → ${i + 1}/${maxCount} (${chat.title})`);
-        }
-      } catch(e){
-        errors.push({ path, error: e.message });
-        console.warn('Ошибка в', path, ':', e);
-      }
-    }
-
-       if(!imported.length){
-      alert('Не удалось импортировать ни одного чата.\n' +
-            'Ошибок: ' + errors.length);
-      return;
-    }
-
-    /* ═══════ НОВОЕ: фильтр дубликатов по id ═══════ */
-    const existingIds = new Set(state.chats.map(c => c.id));
-    const newChats = [];
-    let skipped = 0;
-    for(const ch of imported){
-      if(existingIds.has(ch.id)){
-        skipped++;
-        continue;
-      }
-      newChats.push(ch);
-      existingIds.add(ch.id);  // на случай дублей внутри самого архива
-    }
-    /* ══════════════════════════════════════════════ */
-
-    /* ═══════ НОВОЕ: защита от пустого результата ═══════ */
-    if(!newChats.length){
-      alert('Все ' + imported.length + ' чат(ов) уже есть в приложении.\n\n' +
-            'Импортировать нечего.\n\n' +
-            'Если хотите перезаписать — сначала удалите старые DS-чаты\n' +
-            'или используйте «⬆ Импорт (наш)» с режимом merge.');
-      return;
-    }
-    /* ════════════════════════════════════════════════════ */
-
-    newChats.forEach(ch => {
-      state.chats.unshift(ch);
-      dirtyChatIds.add(ch.id);
-    });
-    if(!state.activeId) state.activeId = newChats[0].id;
-
-    saveState(); renderChatList(); renderMessages(); updateHeader();
-
-    /* ═══════ НОВОЕ: подробный отчёт ═══════ */
-    const summary = '✅ Импорт DeepSeek:\n\n' +
-      '  Новых: ' + newChats.length + '\n' +
-      '  Пропущено (уже были): ' + skipped + '\n' +
-      '  Ошибок: ' + errors.length + '\n\n' +
-      'DS-чаты в разделе «📥 DeepSeek».\n' +
-      'Файлы пишутся в подпапку /deepseek/.';
-    /* ═══════════════════════════════════════════ */
-
-    console.log(summary);
-    alert(summary);
-
-
-  } catch(e){
-    console.error('DeepSeek import:', e);
-    alert('Ошибка ZIP: ' + (e.message || e));
-  }
-}
-
-async function importDeepSeekSingleJson(file){
-  try {
-    const text = await file.text();
-    const data = JSON.parse(text);
-    const items = Array.isArray(data) ? data : [data];
-    const imported = [];
-
-    for(const item of items){
-      if(!item.messages) continue;
-      const chat = convertDeepSeekSession(item);
-      if(chat) imported.push(chat);
-    }
-
-    if(!imported.length){
-      alert('В файле не найдено чатов DeepSeek.');
-      return;
-    }
-     if(!confirm('Найдено ' + imported.length + ' чат(ов).\nДобавить?')) return;
-
-    /* ═══ НОВОЕ: фильтр дубликатов ═══ */
-    const existingIds = new Set(state.chats.map(c => c.id));
-    const newChats = imported.filter(ch => {
-      if(existingIds.has(ch.id)) return false;
-      existingIds.add(ch.id);
-      return true;
-    });
-    const skipped = imported.length - newChats.length;
-    /* ═════════════════════════════════════ */
-
-    if(!newChats.length){
-      alert('Все чаты уже есть. Нечего импортировать.');
-      return;
-    }
-
-    newChats.forEach(ch => {
-      state.chats.unshift(ch);
-      dirtyChatIds.add(ch.id);
-    });
-    if(!state.activeId) state.activeId = newChats[0].id;
-
-    saveState(); renderChatList(); renderMessages(); updateHeader();
-    alert('✅ Импортировано: ' + newChats.length +
-          '\nПропущено (уже были): ' + skipped);
-
-
-  } catch(e){
-    alert('Ошибка: ' + (e.message || e));
-  }
-}
-/* ============================================================
-   АВТОВОССТАНОВЛЕНИЕ ПАПКИ
-   Без повторного клика 📂 Папка при каждом открытии
-   ============================================================ */
-
-async function autoRestoreFolder(folderBtn){
-  if(!hasFolderAPI) return;
-
-  let handle = null;
-  try {
-    handle = await loadHandleFromIdb();
-  } catch(e){
-    console.warn('IDB load:', e);
-    return;
-  }
-  if(!handle) return;
-
-  /* ═══ НОВОЕ: папка ещё на диске? ═══ */
-  try {
-    await handle.getFileHandle(INDEX_FILE);
-  } catch(err) {
-    if(err.name === 'NotFoundError' || err.name === 'TypeMismatchError'){
-      console.warn('Папка из IndexedDB не существует — забываю handle');
-      folderHandle = null;
-      try {
-        const db = await openIdb();
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).delete('folder');
-        await new Promise(r => { tx.oncomplete = r; });
-      } catch(_){}
-      updateFolderStatus('', 'Папка удалена');
-      return;
-    }
-  }
-  /* ═══════════════════════════════════ */
-
-  /* 1. Проверяем разрешение */
-  let perm = 'prompt';
-  try {
-    perm = await handle.queryPermission({ mode: 'readwrite' });
-  } catch(_){}
-
-  /* 2. Если grant — молча загружаем */
-  if(perm === 'granted'){
-    folderHandle = handle;
-    await setupFolderSilent(handle);
-    return;
-  }
-
-  /* 3. Если prompt — просим разрешение сразу */
-  if(perm === 'prompt'){
-    if(folderBtn) folderBtn.innerHTML = '<svg class="icon icon-sm"><use href="#i-folder"/></svg><span>Подключить</span>';
-    updateFolderStatus('', 'Нажмите, чтобы разрешить');
-
-    try {
-      /* requestPermission требует user gesture — вешаем клик по странице */
-      const grantFromGesture = async () => {
-        document.removeEventListener('click', grantFromGesture);
-        if(folderHandle) return;
-        try {
-          const granted = await handle.requestPermission({ mode: 'readwrite' });
-          if(granted === 'granted'){
-            folderHandle = handle;
-            await setupFolderSilent(handle);
-            if(folderBtn) folderBtn.innerHTML = '<svg class="icon icon-sm"><use href="#i-folder"/></svg><span>Папка</span>';
-          }
-        } catch(e){
-          console.warn('requestPermission:', e);
-        }
-      };
-      document.addEventListener('click', grantFromGesture);
-      console.log('Кликните в любом месте, чтобы разрешить доступ к папке');
-    } catch(_){}
-  }
-}
-
-/* Тихая загрузка — без confirm, если чаты из папки весомее локальных */
-async function setupFolderSilent(handle){
-  /* ═══ Проверка разрешения ═══ */
-  let ok = false;
-  try {
-    ok = (await handle.queryPermission({ mode: 'readwrite' })) === 'granted';
-  } catch(_){}
-
-  if(!ok){
-    try {
-      ok = (await handle.requestPermission({ mode: 'readwrite' })) === 'granted';
-    } catch(_){}
-  }
-  if(!ok){
-    updateFolderStatus('error', 'Нет разрешения');
-    return;
-  }
-
-  /* ═══ Папка ещё на диске? ═══ */
-  try {
-    await handle.getFileHandle(INDEX_FILE);
-  } catch(err) {
-    if(err.name === 'NotFoundError' || err.name === 'TypeMismatchError'){
-      console.warn('Папка удалена — забываю handle');
-      folderHandle = null;
-      updateFolderStatus('', 'Папка удалена');
-      try {
-        const db = await openIdb();
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).delete('folder');
-        await new Promise(r => { tx.oncomplete = r; });
-      } catch(_){}
-      return;
-    }
-  }
-
-  /* ---- Читаем индекс ---- */
-  let indexArr = [];
-  try {
-    const idxHandle = await handle.getFileHandle(INDEX_FILE);
-    const idxFile = await idxHandle.getFile();
-    if(idxFile.size > 0){
-      const idxText = await idxFile.text();
-      indexArr = JSON.parse(idxText);
-      if(!Array.isArray(indexArr)) indexArr = [];
-    }
-  } catch(_){}
-
-  if(indexArr.length === 0){
-    updateFolderStatus('active', handle.name);
-    await writeToFolder();
-    return;
-  }
-
-  const localCount = state.chats.filter(c => c.messages && c.messages.length > 0).length;
-  const diskCount = indexArr.length;
-  const shouldLoad = (localCount <= 1) || (diskCount >= localCount);
-
-  /* ═══ Хелпер: подставить дефолт context, если его нет ═══ */
-  function withCtx(chat){
-    if(chat.context) return chat;
-    chat.context = {
-      mode: 'normal', depth: 6,
-      trimFiles: true, dropImages: true, showUsage: true
-    };
-    return chat;
-  }
-  /* ═══════════════════════════════════════════════════════ */
-
-  if(shouldLoad){
-    const loadedChats = [];
-    let missing = 0;
-
-    for(const meta of indexArr){
-      let loaded = null;
-
-      if(meta.source === 'deepseek'){
-        try {
-          const dsDir = await handle.getDirectoryHandle('deepseek');
-          const fh = await dsDir.getFileHandle(meta.id + CHAT_FILE_EXT);
-          const file = await fh.getFile();
-          const text = await file.text();
-          const chat = JSON.parse(text);
-          if(!chat.source) chat.source = 'deepseek';
-          loaded = chat;
-        } catch(_){}
-      }
-
-      if(!loaded){
-        try {
-          const fh = await handle.getFileHandle(meta.id + CHAT_FILE_EXT);
-          const file = await fh.getFile();
-          const text = await file.text();
-          const chat = JSON.parse(text);
-          if(!chat.source) chat.source = meta.source || 'local';
-          loaded = chat;
-        } catch(_){}
-      }
-
-      if(loaded){
-        loadedChats.push(withCtx(loaded));   /* ← НОВОЕ: с дефолтным context */
-      } else {
-        missing++;
-      }
-    }
-
-    if(loadedChats.length){
-      state.chats = loadedChats;
-      state.activeId = loadedChats[0].id;
-      saveStateLocal();
+      await loadChats();
       renderChatList();
-      renderMessages();
-      updateHeader();
-      updateContextBtn();                    /* ← обновить бейдж */
-      console.log('Автозагрузка из папки:', loadedChats.length, 'чатов');
-      if(missing) console.warn('Отсутствуют файлы:', missing);
+      alert('Импорт завершён');
+    } catch (e) {
+      alert('Ошибка импорта: ' + e.message);
     }
-  } else {
-    console.log('Локальных чатов больше (' + localCount +
-                ' > ' + diskCount + '), папка будет перезаписана');
-    state.chats.forEach(c => dirtyChatIds.add(c.id));
-  }
-
-  updateFolderStatus('active', handle.name);
-  await writeToFolder();
+  };
+  inp.click();
 }
 
-/* ============================================================
-   МОБИЛЬНАЯ UI: visualViewport + свайп + overlay
-   ============================================================ */
-const isTouchDevice = (function(){
-  return ('ontouchstart' in window) ||
-         (navigator.maxTouchPoints > 0) ||
-         window.matchMedia('(pointer: coarse)').matches;
-})();
-
-function setupMobileUI(){
-
-  /* ---------- 1. visualViewport: реальная высота + клавиатура ---------- */
-  if(window.visualViewport){
-    const vv = window.visualViewport;
-    function applyViewportHeight(){
-      document.documentElement.style.setProperty('--vh', (vv.height * 0.01) + 'px');
-      document.body.style.height = vv.height + 'px';
-      /* При появлении клавиатуры на iOS — плавно прокрутить вниз */
-      if(autoScroll && isNearBottom(120)){
-        requestAnimationFrame(() => {
-          $messages.scrollTop = $messages.scrollHeight;
-        });
-      }
-    }
-    vv.addEventListener('resize', applyViewportHeight);
-    vv.addEventListener('scroll', applyViewportHeight);
-    applyViewportHeight();
-  }
-
-  /* ---------- 2. Обработка открытия/закрытия sidebar ---------- */
-  function syncSidebarClass(){
-    const isHidden = $sidebar.classList.contains('hidden');
-    document.body.classList.toggle('sidebar-open', !isHidden && window.innerWidth <= 700);
-  }
-  /* наблюдение за изменениями */
-  const sidebarObserver = new MutationObserver(syncSidebarClass);
-  sidebarObserver.observe($sidebar, { attributes: true, attributeFilter: ['class'] });
-
-  /* Клик по overlay (вне сайдбара) — закрыть */
-  document.addEventListener('click', (e) => {
-    if(window.innerWidth > 700) return;
-    if($sidebar.classList.contains('hidden')) return;
-    if($sidebar.contains(e.target)) return;
-    if(e.target.closest('#toggleSidebar')) return;
-    $sidebar.classList.add('hidden');
-  });
-
-  /* ---------- 3. Свайпы для открытия/закрытия sidebar ---------- */
-  if(isTouchDevice){
-    let startX = 0, startY = 0, startTime = 0, tracking = false;
-    const EDGE = 25;      // px от края для открытия
-    const SWIPE = 60;     // минимальная длина свайпа
-    const MAX_TIME = 800; // максимальное время свайпа
-
-    document.addEventListener('touchstart', (e) => {
-      if(window.innerWidth > 700) return;
-      if(e.touches.length !== 1) return;
-      const t = e.touches[0];
-      startX = t.clientX;
-      startY = t.clientY;
-      startTime = Date.now();
-      tracking = true;
-    }, { passive: true });
-
-    document.addEventListener('touchend', (e) => {
-      if(!tracking) return;
-      tracking = false;
-      const dt = Date.now() - startTime;
-      if(dt > MAX_TIME) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - startX;
-      const dy = Math.abs(t.clientY - startY);
-      if(dy > Math.abs(dx) + 10) return;  // вертикальный свайп — игнор
-
-      const isHidden = $sidebar.classList.contains('hidden');
-
-      /* Открыть: свайп вправо от левого края */
-      if(isHidden && startX < EDGE && dx > SWIPE){
-        $sidebar.classList.remove('hidden');
-      }
-      /* Закрыть: свайп влево (когда открыт) */
-      else if(!isHidden && dx < -SWIPE){
-        $sidebar.classList.add('hidden');
-      }
-    }, { passive: true });
-
-    /* Закрыть свайпом влево по области сайдбара (внутри) */
-    $sidebar.addEventListener('touchstart', (e) => {
-      if(e.touches.length !== 1) return;
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-      startTime = Date.now();
-    }, { passive: true });
-
-    $sidebar.addEventListener('touchend', (e) => {
-      const t = e.changedTouches[0];
-      const dx = t.clientX - startX;
-      const dy = Math.abs(t.clientY - startY);
-      if(dy < Math.abs(dx) - 10 && dx < -SWIPE){
-        $sidebar.classList.add('hidden');
-      }
-    }, { passive: true });
-  }
-
-  /* ---------- 4. Enter: на тач-экранах = перенос строки ---------- */
-  if(isTouchDevice){
-    $inp.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){
-        /* не отправляем — даём стандартный перенос строки */
-        /* но если инпут пустой — всё равно дадим обычный ввод */
-      }
-    });
-  }
-  /* Отправка на мобилке — только кнопкой ↑, это удобно и безопасно */
-
-  /* ---------- 5. Тап в любое место = скрытие подсказок (не критично) ---------- */
-  console.log('📱 Mobile UI activated');
+// ═══════════════════ LOAD / NEW CHAT ═══════════════════
+async function loadChats() {
+  const chats = await idbGetAll(STORE_CHATS);
+  chats.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
+  state.chats = chats;
 }
 
-/* ============================================================
-   20. INIT
-   ============================================================ */
-function init(){
-  initTheme();
-  loadState();
-
-  scrollBtnEl = $('scrollDownBtn');
-
-  const active = getActiveChat();
-  initModels(active ? active.model : null);
-  renderChatList();
+function newChat() {
+  state.currentChatId = null;
+  state.messages = [];
+  state.allMessagesCache = [];
+  state.attachments = [];
+  state.renderedCount = 0;
+  $('#chatTitle').textContent = '';
+  $('#inp').value = '';
+  $('#inp').focus();
+  autoGrow($('#inp'));
+  renderAttachPreview();
   renderMessages();
-  updateHeader();
+  renderChatList();
   updateSendBtn();
-  updateContextBtn();               /* ← НОВОЕ: бейдж контекста */
+  if (window.innerWidth <= 700) $('#sidebar').classList.add('hidden');
+}
 
-  /* Баланс: первичный рендер и обновление при старте */
-  renderBalanceBox();
-  if(CONFIG.apiKey) refreshBalance();
-
-  /* Клик по блоку баланса — ручное обновление */
-  const bb = document.getElementById('balanceBox');
-  if(bb){
-    bb.onclick = () => { lastBalanceRefresh = 0; refreshBalance(); };
-  }
-
-  $messages.addEventListener('scroll', function(){
-    autoScroll = isNearBottom(80);
-    updateScrollBtn();
-  }, { passive: true });
-  scrollBtnEl.onclick = function(){
-    autoScroll = true;
-    $messages.scrollTop = $messages.scrollHeight;
-    updateScrollBtn();
-  };
-
-  $('toggleSidebar').onclick = function(){
-    $sidebar.classList.toggle('hidden');
-    document.body.classList.toggle(
-      'sidebar-open',
-      !$sidebar.classList.contains('hidden') && window.innerWidth <= 700
-    );
-  };
-  $('newChat').onclick = function(){
-    if(!isStreaming) createChat();
-    if(window.innerWidth <= 700) $sidebar.classList.add('hidden');
-  };
-
-  $('settingsBtn').onclick = openSettings;
-  $themeBtn.onclick = toggleTheme;
-  $stopBtn.onclick = stopStreaming;   /* ← теперь это кнопка ВНИЗУ */
-
-
-
-  /* --- Кнопка «Контекст» в шапке --- */
-  const ctxBtn = document.getElementById('contextBtn');
-  if(ctxBtn) ctxBtn.onclick = openContext;
-
-  /* --- Переключение режима в модалке контекста --- */
-  const ctxModeSel = document.getElementById('ctxMode');
-  if(ctxModeSel){
-    ctxModeSel.onchange = () => {
-      const custom = ctxModeSel.value === 'custom';
-      const customBlock = document.getElementById('ctxCustom');
-      if(customBlock) customBlock.style.display = custom ? 'block' : 'none';
-      /* Пересчитываем статистику для выбранного режима */
-      const chat = getActiveChat();
-      if(chat){
-        const oldCtx = chat.context || {};
-        const savedMode = oldCtx.mode;
-        chat.context = Object.assign({}, oldCtx, { mode: ctxModeSel.value });
-        updateCtxStats(chat);
-        chat.context.mode = savedMode;
-      }
-    };
-  }
-
-  /* --- Папка --- */
-  const folderBtn = document.getElementById('folderBtn');
-  if(folderBtn){
-    folderBtn.title = hasFolderAPI
-      ? 'Выбрать папку для автосохранения'
-      : 'Браузер не поддерживает File API';
-    if(!hasFolderAPI){
-      folderBtn.style.opacity = '.5';
-      folderBtn.disabled = true;
-    } else {
-      folderBtn.onclick = () => { closeSbMenu(); chooseFolder(); };
-    }
-  }
-
-  /* --- Автовосстановление папки --- */
-  autoRestoreFolder(folderBtn);
-
-  /* --- Экспорт / Импорт --- */
-  $('exportBtn').onclick = () => { closeSbMenu(); exportChats(); };
-  $('importBtn').onclick = function(){ closeSbMenu(); $('importFile').click(); };
-
-  $('importFile').onchange = function(e){
-    if(e.target.files[0]) importChats(e.target.files[0]);
-    e.target.value = '';
-  };
-
-  /* --- DeepSeek --- */
-  const dsBtn = document.getElementById('importDeepSeekBtn');
-  const dsFile = document.getElementById('importDeepSeekFile');
-  if(dsBtn && dsFile){
-    dsBtn.onclick = () => { closeSbMenu(); dsFile.click(); };
-
-    dsFile.onchange = async (e) => {
-      const f = e.target.files[0];
-      if(!f) return;
-      const name = f.name.toLowerCase();
-      if(name.endsWith('.zip')) await importDeepSeekZip(f);
-      else if(name.endsWith('.json')) await importDeepSeekSingleJson(f);
-      else alert('Поддерживаются .zip и .json');
-      e.target.value = '';
-    };
-  }
-
-  $modelSelect.onchange = function(){
-    const chat = getActiveChat();
-    if(chat){ chat.model = $modelSelect.value; dirtyChatIds.add(chat.id); saveState(); }
-  };
-
-  $inp.addEventListener('input', function(){
-    $inp.style.height = 'auto';
-    $inp.style.height = Math.min($inp.scrollHeight, 160) + 'px';
-    updateSendBtn();
-  });
-  $inp.addEventListener('keydown', function(e){
-    /* На тач-экране Enter = перенос строки, отправка только кнопкой */
-    if(isTouchDevice) return;
-    if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){
-      e.preventDefault();
-      if(!$sendBtn.disabled) send();
-    }
+// ═══════════════════ INIT / EVENTS ═══════════════════
+function bindEvents() {
+  // sidebar toggle
+  $('#toggleSidebar').addEventListener('click', () => {
+    const sb = $('#sidebar');
+    if (window.innerWidth <= 700) sb.classList.toggle('hidden');
+    else sb.classList.toggle('collapsed');
   });
 
-  $sendBtn.onclick = send;
+  $('#newChatBtn').addEventListener('click', newChat);
 
-  $('attachBtn').onclick = function(){ $('fileInput').click(); };
-  $('fileInput').onchange = function(e){
-    if(e.target.files.length) handleFiles(e.target.files);
-    e.target.value = '';
-  };
-  document.addEventListener('dragover', function(e){ e.preventDefault(); });
-  document.addEventListener('drop', function(e){
-    e.preventDefault();
-    if(e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+  // меню
+  const menu = $('#sbMenu');
+  $('#sbMoreBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu.classList.toggle('visible');
   });
-
-  $('cfgPreset').onchange = function(){
-    const p = PRESETS[$('cfgPreset').value];
-    if(!p) return;
-    $('cfgUrl').value = p.url;
-    $('cfgModels').value = p.models.join(', ');
-  };
-
-  /* Закрытие модалок по клику на фон */
-  ['settingsModal','deleteModal','previewModal','imgModal','contextModal'].forEach(function(id){
-    $(id).addEventListener('click', function(e){
-      if(e.target.id === id){
-        if(id === 'previewModal') closePreview();
-        else if(id === 'deleteModal') closeDelete();
-        else if(id === 'imgModal') closeImg();
-        else if(id === 'contextModal') closeContext();
-        else closeSettings();
-      }
-    });
-  });
-
-  $('confirmDelete').onclick = function(){
-    if(deleteTargetId) deleteChat(deleteTargetId);
-    closeDelete();
-  };
-  $('allowJs').onchange = function(){
-    const frame = $('previewFrame');
-    frame.setAttribute('sandbox', $('allowJs').checked ? 'allow-scripts' : '');
-    reloadPreview();
-  };
-
-  /* Мультивыбор */
-  $('selectModeBtn').onclick = () => { closeSbMenu(); toggleSelectMode(!selectMode); };
-
-  $('bulkCancel').onclick = () => toggleSelectMode(false);
-  $('bulkDelete').onclick = openBulkDelete;
-  $('confirmBulkDelete').onclick = confirmBulkDelete;
-
-  /* Закрытие модалки массового удаления по клику на фон */
-  $('bulkDeleteModal').addEventListener('click', function(e){
-    if(e.target.id === 'bulkDeleteModal') closeBulkDelete();
-  });
-
-  $('reloadPreview').onclick = reloadPreview;
-
-  /* Меню «⋯» */
-  const moreBtn = document.getElementById('moreBtn');
-  const sbMenu  = document.getElementById('sbMenu');
-  if(moreBtn){
-    moreBtn.onclick = (e) => {
-      e.stopPropagation();
-      toggleSbMenu();
-    };
-  }
-  /* Клик вне меню — закрыть */
   document.addEventListener('click', (e) => {
-    if(!sbMenu || !sbMenu.classList.contains('show')) return;
-    if(sbMenu.contains(e.target)) return;
-    if(moreBtn && moreBtn.contains(e.target)) return;
-    closeSbMenu();
+    if (!menu.contains(e.target) && e.target !== $('#sbMoreBtn')) menu.classList.remove('visible');
   });
-  /* Клик по любому пункту меню — закрыть после действия */
-  if(sbMenu){
-    sbMenu.addEventListener('click', (e) => {
-      const item = e.target.closest('button');
-      if(item) closeSbMenu();
-    });
-  }
 
-  /* Escape — закрыть верхнюю модалку/меню */
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape'){
-      const sbMenuEl = document.getElementById('sbMenu');
-      if(sbMenuEl && sbMenuEl.classList.contains('show')) closeSbMenu();
-      else if($('contextModal').classList.contains('show')) closeContext();
-      else if($('bulkDeleteModal').classList.contains('show')) closeBulkDelete();
-      else if($('imgModal').classList.contains('show')) closeImg();
-      else if($('previewModal').classList.contains('show')) closePreview();
-      else if($('deleteModal').classList.contains('show')) closeDelete();
-      else if($('settingsModal').classList.contains('show')) closeSettings();
-      else if(selectMode) toggleSelectMode(false);
+  $('#menuFolder').addEventListener('click', () => {
+    if (state.folderHandle) disconnectFolder();
+    else connectFolder();
+    menu.classList.remove('visible');
+  });
+  $('#menuApiKey').addEventListener('click', () => { openSettingsModal(); menu.classList.remove('visible'); });
+  $('#menuTheme').addEventListener('click', () => { toggleTheme(); menu.classList.remove('visible'); });
+  $('#menuExport').addEventListener('click', () => { exportChats(); menu.classList.remove('visible'); });
+  $('#menuImport').addEventListener('click', () => { importChats(); menu.classList.remove('visible'); });
+  $('#menuImportDS').addEventListener('click', () => { alert('Импорт DeepSeek ZIP будет доступен в следующей версии'); menu.classList.remove('visible'); });
+  $('#menuClear').addEventListener('click', () => { clearAll(); menu.classList.remove('visible'); });
+
+  // bulk
+  $('#bulkDeleteBtn').addEventListener('click', bulkDelete);
+  $('#bulkCancelBtn').addEventListener('click', exitSelectMode);
+  $('#bulkSelectAll').addEventListener('click', () => {
+    const all = state.chats.map(c => c.id);
+    if (state.selectedChatIds.size === all.length) state.selectedChatIds.clear();
+    else all.forEach(id => state.selectedChatIds.add(id));
+    renderChatList();
+    updateBulkBar();
+  });
+  $('#bulkDeleteCancel').addEventListener('click', () => closeModal('bulkDeleteModal'));
+  $('#bulkDeleteConfirm').addEventListener('click', doBulkDelete);
+
+  // composer
+  const inp = $('#inp');
+  inp.addEventListener('input', () => {
+    autoGrow(inp);
+    updateSendBtn();
+    localStorage.setItem(LS_DRAFT, inp.value);
+  });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  $('#sendBtn').addEventListener('click', sendMessage);
+  $('#stopBtn').addEventListener('click', stopGeneration);
+
+  // attach
+  $('#attachBtn').addEventListener('click', () => {
+    const f = document.createElement('input');
+    f.type = 'file';
+    f.multiple = true;
+    f.onchange = async () => {
+      for (const file of f.files) await addAttachment(file);
+    };
+    f.click();
+  });
+
+  // paste image
+  inp.addEventListener('paste', async (e) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.kind === 'file') {
+        const f = it.getAsFile();
+        if (f) await addAttachment(f);
+      }
     }
   });
 
-  /* Мобильная адаптация */
-  setupMobileUI();
-
-  window.addEventListener('beforeunload', function(e){
-    if(isStreaming){ e.preventDefault(); e.returnValue = ''; }
+  // drop files
+  document.addEventListener('dragover', (e) => { e.preventDefault(); });
+  document.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    if (!e.dataTransfer?.files?.length) return;
+    for (const f of e.dataTransfer.files) await addAttachment(f);
   });
+
+  // model
+  $('#modelSelect').addEventListener('change', () => {
+    state.currentModel = $('#modelSelect').value;
+    const c = state.chats.find(x => x.id === state.currentChatId);
+    if (c) {
+      c.model = state.currentModel;
+      c.updatedAt = Date.now();
+      idbPut(STORE_CHATS, c);
+    }
+  });
+
+  // settings modal
+  $('#settingsCancel').addEventListener('click', () => closeModal('settingsModal'));
+  $('#settingsSave').addEventListener('click', () => {
+    setApiKey($('#apiKeyInput').value.trim());
+    setDefaultModel($('#defaultModelInput').value);
+    closeModal('settingsModal');
+    updateBalance();
+  });
+  $('#confirmCancel').addEventListener('click', () => closeModal('confirmModal'));
+
+  // image modal
+  $('#imgClose').addEventListener('click', () => closeModal('imgModal'));
+  $('#previewClose').addEventListener('click', () => closeModal('previewModal'));
+
+  // click on overlay to close
+  $$('.modal').forEach(m => {
+    m.addEventListener('click', (e) => {
+      if (e.target === m) m.classList.remove('visible');
+    });
+  });
+
+  // ESC — закрыть модалки / sidebar
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      $$('.modal.visible').forEach(m => m.classList.remove('visible'));
+      if (window.innerWidth <= 700) $('#sidebar').classList.add('hidden');
+    }
+  });
+}
+
+async function init() {
+  initTheme();
+  initScroll();
+  await tryRestoreFolder();
+  await loadChats();
+  renderChatList();
+
+  // restore draft
+  const draft = localStorage.getItem(LS_DRAFT);
+  if (draft) {
+    $('#inp').value = draft;
+    autoGrow($('#inp'));
+  }
+
+  // restore model
+  state.currentModel = getDefaultModel();
+  $('#modelSelect').value = state.currentModel;
+  state.showThinking = getShowThinking();
+  state.ctxCount = getCtxCount();
+
+  bindEvents();
+  updateSendBtn();
+  renderMessages();
+  updateBalance();
+
+  // периодически обновлять баланс
+  setInterval(updateBalance, 60000);
 }
 
 document.addEventListener('DOMContentLoaded', init);
