@@ -9,6 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="color-scheme" content="dark light">
 
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-title" content="ChatD">
+
 <title>ChatD</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -315,5 +318,17 @@
 <script src="./js/13b-deepseek-import.js"></script>
 <script src="./js/14-init.js"></script>
 <script src="./js/15-mobile.js"></script>
+
+<!-- PWA: регистрация Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => console.log('[SW] registered:', reg.scope))
+        .catch((err) => console.warn('[SW] registration failed:', err));
+    });
+  }
+</script>
+
 </body>
 </html>
