@@ -52,22 +52,122 @@
       </div>`;
   }
 
-  /* ---------- Рендер секции ---------- */
-  function chatSectionEl(title, chats, activeId, collapsedKey) {
-    if (!chats.length) return '';
-    const collapsed = localStorage.getItem(collapsedKey) === '1';
-    return `
-      <div class="chat-section${collapsed ? ' collapsed' : ''}" data-collapsed-key="${collapsedKey}">
-        <div class="chat-section-header">
-          <span class="arrow"><svg class="icon icon-sm"><use href="#i-arrow-down"/></svg></span>
-          <span class="section-title">${title}</span>
-          <span class="count">${chats.length}</span>
-        </div>
-        <div class="chat-section-body">
-          ${chats.map(c => chatItemHTML(c, activeId)).join('')}
-        </div>
-      </div>`;
+/* ---------- Достаём время чата из любого возможного поля ---------- */
+function chatTs(c) {
+  const raw = c.updatedAt ?? c.updated_at ?? c.createdAt ?? c.created_at
+           ?? c.time ?? c.date ?? c.timestamp ?? 0;
+  const n = typeof raw === 'string' ? Date.parse(raw) : Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/* ---------- Группировка: Сегодня / Вчера / Неделя / <Месяц Год> ---------- */
+const MONTHS_RU = ['января','февраля','марта','апреля','мая','июня',
+                   'июля','августа','сентября','октября','ноября','декабря'];
+
+function dateGroupKey(ts) {
+  const now = new Date();
+  const startOfToday     = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfYesterday = startOfToday - 86400000;
+  const startOfWeek      = startOfToday - 6 * 86400000; // последние 7 дней включая сегодня
+
+  if (ts >= startOfToday)     return 'today';
+  if (ts >= startOfYesterday) return 'yesterday';
+  if (ts >= startOfWeek)      return 'week';
+
+  const d = new Date(ts);
+  return `m:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function dateGroupLabel(key, ts) {
+  if (key === 'today')     return 'Сегодня';
+  if (key === 'yesterday') return 'Вчера';
+  if (key === 'week')      return 'На этой неделе';
+
+  const d       = new Date(ts);
+  const month   = MONTHS_RU[d.getMonth()];
+  const year    = d.getFullYear();
+  const nowYear = new Date().getFullYear();
+  return year === nowYear ? `${month}` : `${month} ${year}`;
+}
+
+function groupByDate(chats) {
+  const buckets = new Map();
+  for (const c of chats) {
+    const ts = chatTs(c);
+    const k  = dateGroupKey(ts);
+    if (!buckets.has(k)) buckets.set(k, { key: k, ts, chats: [] });
+    buckets.get(k).chats.push(c);
   }
+  const keys = [...buckets.keys()];
+  keys.sort((a, b) => {
+    const rank = k => k === 'today' ? 0 : k === 'yesterday' ? 1 : k === 'week' ? 2 : 3;
+    const ra = rank(a), rb = rank(b);
+    if (ra !== rb) return ra - rb;
+    return buckets.get(b).ts - buckets.get(a).ts;
+  });
+  return keys.map(k => {
+    const b = buckets.get(k);
+    return { key: k, label: dateGroupLabel(k, b.ts), chats: b.chats };
+  });
+}
+
+/* ---------- Отсечка-заголовок даты (без сворачивания) ---------- */
+function dateDividerEl(group) {
+  return `
+    <div class="date-divider" data-date-key="${group.key}">
+      <span class="dd-title">${group.label}</span>
+      <span class="dd-line"></span>
+    </div>`;
+}
+
+/* ---------- Сворачиваемая подгруппа (только для закреплённых) ---------- */
+function pinnedGroupEl(pinnedChats, activeId, storageKey) {
+  const collapsed = localStorage.getItem(storageKey) === '1';
+  return `
+    <div class="date-group${collapsed ? ' collapsed' : ''}"
+         data-collapsed-key="${storageKey}">
+      <div class="date-group-header">
+        <span class="dg-arrow"><svg class="icon icon-sm"><use href="#i-arrow-down"/></svg></span>
+        <span class="dg-title">Закреплённые</span>
+        <span class="count">${pinnedChats.length}</span>
+      </div>
+      <div class="date-group-body">
+        ${pinnedChats.map(c => chatItemHTML(c, activeId)).join('')}
+      </div>
+    </div>`;
+}
+
+/* ---------- Рендер секции ---------- */
+function chatSectionEl(title, chats, activeId, collapsedKey) {
+  if (!chats.length) return '';
+  const collapsed = localStorage.getItem(collapsedKey) === '1';
+
+  const pinned   = chats.filter(c => c.pinned);
+  const unpinned = chats.filter(c => !c.pinned);
+
+  let bodyHTML = '';
+
+  if (pinned.length) {
+    bodyHTML += pinnedGroupEl(pinned, activeId, collapsedKey + '.pinned');
+  }
+
+  for (const g of groupByDate(unpinned)) {
+    bodyHTML += dateDividerEl(g);
+    bodyHTML += g.chats.map(c => chatItemHTML(c, activeId)).join('');
+  }
+
+  return `
+    <div class="chat-section${collapsed ? ' collapsed' : ''}" data-collapsed-key="${collapsedKey}">
+      <div class="chat-section-header">
+        <span class="arrow"><svg class="icon icon-sm"><use href="#i-arrow-down"/></svg></span>
+        <span class="section-title">${title}</span>
+        <span class="count">${chats.length}</span>
+      </div>
+      <div class="chat-section-body">
+        ${bodyHTML}
+      </div>
+    </div>`;
+}
 
   /* ---------- Рендер всего списка ---------- */
   function renderChatList() {
@@ -81,16 +181,13 @@
       $list.innerHTML = `<div class="empty-list">Пока нет чатов</div>`;
       return;
     }
-    const sortFn = (a, b) => {
-      if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
-      return (b.updatedAt || 0) - (a.updatedAt || 0);
-    };
+    const sortFn = (a, b) => chatTs(b) - chatTs(a);
     const local    = s.chats.filter(c => (c.source || 'local') === 'local').sort(sortFn);
     const imported = s.chats.filter(c => (c.source || 'local') !== 'local').sort(sortFn);
 
     let html = '';
-    html += chatSectionEl('Мои чаты',         local,    activeId, 'cs.local');
-    html += chatSectionEl('Импортированные',  imported, activeId, 'cs.imported');
+    html += chatSectionEl('Мои чаты',        local,    activeId, 'cs.local');
+    html += chatSectionEl('Импортированные', imported, activeId, 'cs.imported');
     $list.innerHTML = html;
   }
 
@@ -145,7 +242,7 @@
 
   /* ---------- Делегирование кликов по списку ---------- */
   $list.addEventListener('click', async (e) => {
-    /* 1) клик по заголовку секции — collapse/expand */
+    /* 1) клик по заголовку СЕКЦИИ — collapse/expand */
     const sectionHeader = e.target.closest('.chat-section-header');
     if (sectionHeader) {
       const section = sectionHeader.closest('.chat-section');
@@ -154,6 +251,16 @@
         const isCollapsed = section.classList.toggle('collapsed');
         localStorage.setItem(key, isCollapsed ? '1' : '0');
       }
+      return;
+    }
+
+    /* 1b) клик по заголовку ПОДГРУППЫ (дата / закреплённые) — collapse/expand */
+    const dgHeader = e.target.closest('.date-group-header');
+    if (dgHeader) {
+      const dg = dgHeader.closest('.date-group');
+      const key = dg && dg.dataset.collapsedKey;
+      const isCollapsed = dg.classList.toggle('collapsed');
+      if (key) localStorage.setItem(key, isCollapsed ? '1' : '0');
       return;
     }
 
@@ -185,8 +292,7 @@
       return;
     }
 
-   if (typeof switchChat === 'function') switchChat(id);
-
+    if (typeof switchChat === 'function') switchChat(id);
   });
 
   /* ---------- Контекстное меню чата ---------- */
@@ -283,12 +389,7 @@
     if (typeof openBulkDelete === 'function') openBulkDelete();
   });
 
-
-
-
-
-
-    /* ---------- Статус хранилища (футер) ---------- */
+  /* ---------- Статус хранилища (футер) ---------- */
   function updateStorageStatus(){
     const box = document.getElementById('storageStatus');
     if (!box) return;
