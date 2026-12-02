@@ -1,0 +1,137 @@
+// ============================================================
+// sw.js — Service Worker для ChatD (PWA)
+// Стратегия: cache-first для локальных и CDN, network-only для API
+// ============================================================
+
+const CACHE_NAME = 'chatd-v1';
+
+// Локальные файлы, которые кэшируем при установке
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './css/1-variables.css',
+  './css/2-base.css',
+  './css/3-layout.css',
+  './css/4-messages.css',
+  './css/5-componets.css',
+  './css/6-responsive.css',
+  './js/0-utils.js',
+  './js/1-config.js',
+  './js/2-state.js',
+  './js/3-markdown.js',
+  './js/4-db.js',
+  './js/5-theme.js',
+  './js/6-models.js',
+  './js/7-chats-core.js',
+  './js/8-sidebar.js',
+  './js/9-messages.js',
+  './js/10-composer.js',
+  './js/11-modals.js',
+  './js/12-payments.js',
+  './js/13-import-export.js',
+  './js/13b-deepseek-import.js',
+  './js/14-init.js',
+  './js/15-mobile.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png'
+];
+
+// ============================================================
+// Установка: кэшируем локальные файлы
+// ============================================================
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
+      .catch((err) => console.warn('[SW] install cache error:', err))
+  );
+});
+
+// ============================================================
+// Активация: удаляем старые кэши
+// ============================================================
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
+  );
+});
+
+// ============================================================
+// Fetch: стратегия
+// - API (chat/completions, user/balance) → только сеть
+// - Локальные и CDN → сначала кэш, потом сеть + кэширование
+// ============================================================
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  // 1) API-запросы не кэшируем — всегда в сеть
+  if (
+    url.pathname.includes('/chat/completions') ||
+    url.pathname.includes('/user/balance') ||
+    url.pathname.includes('/models')
+  ) {
+    return; // пусть идёт напрямую, без respondWith
+  }
+
+  // 2) Методы кроме GET не кэшируем
+  if (req.method !== 'GET') return;
+
+  // 3) Только http(s) — пропускаем chrome-extension и т.п.
+  if (!url.protocol.startsWith('http')) return;
+
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      // Есть в кэше — отдаём сразу
+      if (cached) return cached;
+
+      // Иначе — сеть
+      return fetch(req)
+        .then((response) => {
+          // Кэшируем только успешные ответы (и не opaque — CDN отдаёт CORS-ok для JS/CSS)
+          if (response && (response.ok || response.type === 'opaque')) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(req, clone).catch(() => {});
+            });
+          }
+          return response;
+        })
+        .catch(() => {
+          // Сеть упала и в кэше нет
+          // Для навигации (открытие страницы) отдаём index.html
+          if (req.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+          // Для остального — пустой ответ, чтобы не падало
+          return new Response('', { status: 503, statusText: 'Offline' });
+        });
+    })
+  );
+});
+
+// ============================================================
+// Сообщения от страницы (например, принудительное обновление)
+// ============================================================
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+  if (event.data && event.data.type === 'CLEAR_CACHE') {
+    caches.delete(CACHE_NAME).then(() => {
+      if (event.source && event.source.postMessage) {
+        event.source.postMessage({ type: 'CACHE_CLEARED' });
+      }
+    });
+  }
+});
