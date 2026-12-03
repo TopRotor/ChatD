@@ -285,18 +285,20 @@ function saveConfig(cfg){
 // API-ключ (IndexedDB с фолбэком на localStorage)
 // ============================================================
 async function loadApiKey(){
-  let key = '';
-  let baseDs = '';
-  let baseOl = '';
-  let provider = '';
+  let key = '', keyDs = '', keyOl = '';
+  let baseDs = '', baseOl = '', provider = '';
   try {
     if(typeof dbGetMeta === 'function'){
       key      = (await dbGetMeta('apiKey', ''))            || '';
+      keyDs    = (await dbGetMeta('apiKey_deepseek', ''))   || '';
+      keyOl    = (await dbGetMeta('apiKey_ollama', ''))     || '';
       baseDs   = (await dbGetMeta('baseUrl_deepseek', ''))  || '';
       baseOl   = (await dbGetMeta('baseUrl_ollama', ''))    || '';
       provider = (await dbGetMeta('provider', ''))          || '';
     } else {
       key      = localStorage.getItem('chatd_apikey')       || '';
+      keyDs    = localStorage.getItem('apiKey_deepseek')    || '';
+      keyOl    = localStorage.getItem('apiKey_ollama')      || '';
       baseDs   = localStorage.getItem('baseUrl_deepseek')   || '';
       baseOl   = localStorage.getItem('baseUrl_ollama')     || '';
       provider = localStorage.getItem('chatd_provider')     || '';
@@ -306,15 +308,17 @@ async function loadApiKey(){
   if(baseDs)   CONFIG.baseUrl_deepseek = baseDs;
   if(baseOl)   CONFIG.baseUrl_ollama   = baseOl;
   if(provider) CONFIG.provider         = provider;
-  CONFIG.apiKey = key;
+
+  CONFIG.apiKey          = keyDs || key || '';
+  CONFIG.apiKey_deepseek = keyDs || key || '';
+  CONFIG.apiKey_ollama   = keyOl || '';
 
   console.log('[config] loadApiKey:',
-              key ? 'ключ есть (…' + key.slice(-4) + ')' : 'ключа нет',
-              '| provider:', CONFIG.provider || '(default)',
-              '| deepseek:', CONFIG.baseUrl_deepseek || '(default)',
-              '| ollama:', CONFIG.baseUrl_ollama || '(default)');
-  return key;
+              CONFIG.apiKey ? 'ключ есть (…' + CONFIG.apiKey.slice(-4) + ')' : 'ключа нет',
+              '| provider:', CONFIG.provider || '(default)');
+  return CONFIG.apiKey;
 }
+
 
 // ============================================================
 // Динамический список моделей (OpenAI-совместимый /models)
@@ -355,8 +359,11 @@ async function fetchModels(apiUrl, apiKey){
 // Сохранить ключ + baseUrl + активного провайдера
 // ============================================================
 async function saveApiKey(key, url, provider){
-  CONFIG.apiKey = key || '';
   provider = provider || getActiveProvider();
+  const trimmed = (key || '').trim();
+
+  CONFIG.apiKey = trimmed;
+  CONFIG['apiKey_' + provider] = trimmed;
 
   if(url !== undefined && url !== null && String(url).trim()){
     CONFIG['baseUrl_' + provider] = String(url).trim();
@@ -365,12 +372,14 @@ async function saveApiKey(key, url, provider){
 
   try {
     if(typeof dbSetMeta === 'function'){
-      await dbSetMeta('apiKey', CONFIG.apiKey);
+      await dbSetMeta('apiKey', trimmed);
+      await dbSetMeta('apiKey_' + provider, trimmed);
       await dbSetMeta('baseUrl_deepseek', CONFIG.baseUrl_deepseek || '');
       await dbSetMeta('baseUrl_ollama',   CONFIG.baseUrl_ollama   || '');
       await dbSetMeta('provider',         CONFIG.provider);
     } else {
-      localStorage.setItem('chatd_apikey', CONFIG.apiKey);
+      localStorage.setItem('chatd_apikey', trimmed);
+      localStorage.setItem('apiKey_' + provider, trimmed);
       localStorage.setItem('baseUrl_deepseek', CONFIG.baseUrl_deepseek || '');
       localStorage.setItem('baseUrl_ollama',   CONFIG.baseUrl_ollama   || '');
       localStorage.setItem('chatd_provider',   CONFIG.provider);
@@ -378,10 +387,9 @@ async function saveApiKey(key, url, provider){
   } catch(e){ console.warn('[config] saveApiKey err', e); }
 
   saveConfig(CONFIG);
-  console.log('[config] saveApiKey:',
-              CONFIG.apiKey ? 'ok' : 'empty',
-              '| provider:', provider);
+  console.log('[config] saveApiKey:', trimmed ? 'ok' : 'empty', '| provider:', provider);
 }
+
 
 async function clearApiKey(){
   CONFIG.apiKey = '';

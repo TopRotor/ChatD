@@ -46,9 +46,11 @@ async function saveAllChats(){
 function saveChat(chat){
   if(!chat) return;
   if(chat.id === state.activeId){
+    // для активного — пишем сразу, но не блокируем UI
     dbPutChat(chat).catch(e => console.warn('saveChat active:', e));
     dbSetMeta('activeId', state.activeId || '').catch(e => console.warn('saveChat meta:', e));
   } else {
+    // для неактивного — через dirty-очередь
     dirtyChatIds.add(chat.id);
     saveState();
   }
@@ -195,15 +197,22 @@ function switchChat(id){
   });
 }
 
-
 function updateChatTitle(id, source){
   const chat = state.chats.find(c => c.id === id);
-  if(!chat || chat.title !== 'Новый чат') return;
+  if(!chat) return;
+  // Обновляем только если: (а) это ещё дефолтный заголовок
+  // ИЛИ (б) source явно передан и чат активен (переименование по новому сообщению)
+  if(chat.title !== 'Новый чат' && !source) return;
+
   const t = (source || 'Чат').replace(/\s+/g,' ').trim();
-  chat.title = t.slice(0, 40) + (t.length > 40 ? '…' : '');
-  saveChat(chat);                    // ← FIX: работает и для неактивных
+  const newTitle = t.slice(0, 40) + (t.length > 40 ? '…' : '');
+  if(chat.title === newTitle) return;   // нечего сохранять
+
+  chat.title = newTitle;
+  saveChat(chat);
   renderChatList();
 }
+
 
 // ← loadState из IndexedDB, async
 async function loadState(){

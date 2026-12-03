@@ -56,7 +56,8 @@ function openSettings(){
   const p = PRESETS[presetKey];
   if(urlEl) urlEl.value = p ? p.url : _curUrl;
   if(keyEl){
-    keyEl.value = presetKey ? (CONFIG['apiKey_' + presetKey] || '') : (CONFIG.apiKey || '');
+   keyEl.value = presetKey ? (CONFIG['apiKey_' + presetKey] || CONFIG.apiKey || '') : (CONFIG.apiKey || '');
+
     keyEl.style.display = (p && p.needsKey === false) ? 'none' : '';
   }
   const keyLabel = document.querySelector('label[for="cfgKey"]');

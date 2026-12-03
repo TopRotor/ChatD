@@ -3,7 +3,7 @@
 // Стратегия: cache-first для локальных и CDN, network-only для API
 // ============================================================
 
-const CACHE_NAME = 'chatd-v0.9.5';
+const CACHE_NAME = 'chatd-v0.9.6';
 
 // Локальные файлы, которые кэшируем при установке
 const CORE_ASSETS = [
