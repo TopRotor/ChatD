@@ -9,15 +9,41 @@ function getModelObjects(){
   return MODELS;
 }
 
+// ============================================================
+// Заполнение $modelSelect моделями, доступными для текущего чата
+// ============================================================
 function initModels(selected){
+  if(!$modelSelect) return;
+
   $modelSelect.innerHTML = '';
-  const models = getModelsList();
-  models.forEach(id => {
-    const o = document.createElement('option');
-    o.value = id;
-    o.textContent = (typeof findModel === 'function' && findModel(id) && findModel(id).name) || id;
-    $modelSelect.appendChild(o);
+
+  const chat = (typeof state !== 'undefined' && state.currentChat) ? state.currentChat : null;
+  const models = getAvailableModels(chat);
+
+  // Совсем ничего не настроено — заглушка
+  if(!models.length){
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = '— настройте провайдера —';
+    opt.disabled = true;
+    $modelSelect.appendChild(opt);
+    $modelSelect.disabled = true;
+    return;
+  }
+
+  $modelSelect.disabled = false;
+
+  models.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    opt.textContent = m.name + (m.vision ? ' 👁' : '');
+    opt.title = m.description || m.id;
+    $modelSelect.appendChild(opt);
   });
-  if(selected && models.includes(selected)) $modelSelect.value = selected;
+
+  // Выбор: явный selected → модель текущего чата → первая доступная
+  const wantId = selected || (chat && chat.model) || models[0].id;
+  const found = models.find(m => normalizeModelId(m.id) === normalizeModelId(wantId));
+  $modelSelect.value = found ? found.id : models[0].id;
 }
 

@@ -75,11 +75,22 @@
   .bubble ol{ padding-left: var(--sp-5); }
 
   /* --- Code block: НЕ sticky на мобиле --- */
+  
+    /* --- Code block: sticky на мобиле тоже (кнопка копирования должна якориться) --- */
   .code-header{
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 3;
     padding: 4px 10px;
     font-size: 11px;
+    /* фон обязателен, иначе под шапкой будет просвечивать код */
+    background: var(--code-header-bg, var(--bg-2, #1e1e1e));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
+
+  
+  
   .code-actions button{ width: 26px; height: 26px; }
   .bubble pre{ padding: 10px var(--sp-3); font-size: 12px; }
   .bubble pre code{ font-size: 12px; }

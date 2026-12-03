@@ -3,7 +3,8 @@
 // Зависит от: 0-utils.js
 // Объявляет: THEME_KEY, DEFAULT_MODEL_ID, DEFAULT_CONFIG, PRESETS,
 //            MODELS, NO_VISION_MODELS, PROVIDERS,
-//            findModel, getEndpoint, getApiKey,
+//            findModel, getEndpoint, getApiKey, getActiveProvider,
+//            isProviderConfigured, getAvailableModels,
 //            loadConfig, saveConfig, loadApiKey, saveApiKey, clearApiKey
 // НЕ объявляет: $  (это 0-utils), CONFIG (const, 2-state), state, DOM-кэш
 // ============================================================
@@ -25,7 +26,9 @@ const DEFAULT_CONFIG = {
   ctxDropImages: false,
   ctxShowUsage: true,
   // дефолт температуры (использует 10-composer)
-  temperature: 0.7
+  temperature: 0.7,
+  // активный провайдер (deepseek | ollama) — задаётся в настройках
+  provider: 'deepseek'
 };
 
 const PRESETS = {
@@ -45,13 +48,12 @@ const PRESETS = {
   }
 };
 
-// 1-config.js — конфиг моделей
-// Только DeepSeek (облако) + локальные (Ollama).
-// Локальные модели добавляются вручную — id должен ТОЧНО совпадать с `ollama list`.
-
+// ============================================================
+//  Модели
+// ============================================================
 const MODELS = [
   // ═══════════════════════════════════════════════════════════
-  //  DeepSeek (облако, через api.deepseek.com или OpenRouter)
+  //  DeepSeek (облако)
   // ═══════════════════════════════════════════════════════════
   {
     id: 'deepseek-chat',
@@ -74,7 +76,6 @@ const MODELS = [
 
   // ═══════════════════════════════════════════════════════════
   //  Локальные (Ollama) — id = имя модели из `ollama list`
-  //  Пример: `ollama list` → `deepseek-r1:7b` → id: 'deepseek-r1:7b'
   // ═══════════════════════════════════════════════════════════
   {
     id: 'deepseek-r1:7b',
@@ -139,19 +140,15 @@ const PROVIDERS = {
   }
 };
 
-
-
 const NO_VISION_MODELS = MODELS.filter(m => !m.vision).map(m => m.id);
 
 // ============================================================
 // Поиск модели по id (с нормализацией)
-//   'provider/xxx' → 'xxx'   (убираем префикс провайдера)
-//   'xxx:latest'   → 'xxx'   (убираем тег latest)
 // ============================================================
 function normalizeModelId(id){
   return String(id || '')
-    .replace(/^[^/]+\//, '')   // strip 'provider/' prefix
-    .replace(/:latest$/, '');  // strip ':latest' tag
+    .replace(/^[^/]+\//, '')
+    .replace(/:latest$/, '');
 }
 
 function findModel(id){
@@ -161,14 +158,31 @@ function findModel(id){
 }
 
 // ============================================================
-// Endpoint / ключ — по провайдеру модели чата
-// override: CONFIG['baseUrl_' + provider]
+// Активный провайдер — тот, что выбран в настройках (cfgPreset)
+// Если не задан — определяем по модели чата, иначе deepseek
+// ============================================================
+function getActiveProvider(){
+  if(CONFIG && CONFIG.provider && PROVIDERS[CONFIG.provider]){
+    return CONFIG.provider;
+  }
+  return 'deepseek';
+}
+
+function setActiveProvider(provider){
+  if(!PROVIDERS[provider]) return;
+  CONFIG.provider = provider;
+  try { saveConfig(CONFIG); } catch(_){}
+}
+
+// ============================================================
+// Endpoint / ключ — по модели чата (или активному провайдеру)
 // ============================================================
 function getProviderFor(chat){
   const modelId = (chat && typeof chat === 'object') ? chat.model
                 : (typeof chat === 'string' ? chat : null);
-  const m = findModel(modelId) || findModel(DEFAULT_MODEL_ID);
-  return (m && m.provider) || 'deepseek';
+  const m = findModel(modelId);
+  if(m && m.provider) return m.provider;
+  return getActiveProvider();
 }
 
 function getEndpoint(chat){
@@ -186,7 +200,50 @@ function getApiKey(chat){
   return CONFIG['apiKey_' + provider] || CONFIG.apiKey || '';
 }
 
-// Удобные «прайс-хелперы» для 12-payments.js (на случай если они там ждут объекта DEFAULTS)
+// ============================================================
+// Доступность провайдера
+//   ollama — всегда "настроен" (локальная)
+//   deepseek — нужен ключ ИЛИ baseUrl
+// ============================================================
+function isProviderConfigured(provider){
+  if(!provider) return false;
+  const p = PROVIDERS[provider];
+  if(!p) return false;
+  if(p.needsKey === false) return true;
+  const hasKey = !!CONFIG['apiKey_' + provider] || !!CONFIG.apiKey;
+  const hasUrl = !!CONFIG['baseUrl_' + provider];
+  return hasKey || hasUrl;
+}
+
+// ============================================================
+// Модели, доступные для выбора в композере
+//   ФИЛЬТР: только модели активного провайдера
+//   + fallback: модель текущего чата (чтобы не сломать старый чат)
+// ============================================================
+function getAvailableModels(chat){
+  const active = getActiveProvider();
+
+  // 1) модели активного провайдера
+  let available = MODELS.filter(m => m.provider === active);
+
+  // 2) если активный провайдер не настроен (нет ключа у deepseek) —
+  //    fallback на все настроенные (чтобы не остаться с пустым списком)
+  if(!available.length){
+    available = MODELS.filter(m => isProviderConfigured(m.provider));
+  }
+
+  // 3) fallback: модель текущего чата всегда в списке
+  const currentId = (chat && typeof chat === 'object') ? chat.model
+                  : (typeof chat === 'string' ? chat : null);
+  const current = findModel(currentId);
+
+  if(current && !available.find(m => m.id === current.id)){
+    return [current, ...available];
+  }
+  return available;
+}
+
+// Удобные «прайс-хелперы»
 const DEFAULTS = {
   temperature: 0.7,
   prices: DEFAULT_CONFIG.prices
@@ -202,7 +259,9 @@ function loadConfig(){
   try { saved = JSON.parse(localStorage.getItem(LS_CONFIG_KEY) || 'null'); } catch(_){}
   const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
   if(saved && typeof saved === 'object'){
-    for(const k of ['apiUrl','models','prices','ctxMode','ctxDepth','ctxTrimFiles','ctxDropImages','ctxShowUsage','temperature']){
+    for(const k of ['apiUrl','models','prices','ctxMode','ctxDepth',
+                    'ctxTrimFiles','ctxDropImages','ctxShowUsage',
+                    'temperature','provider']){
       if(saved[k] !== undefined) base[k] = saved[k];
     }
   }
@@ -211,11 +270,13 @@ function loadConfig(){
 
 function saveConfig(cfg){
   try {
-        localStorage.setItem(LS_CONFIG_KEY, JSON.stringify({
+    localStorage.setItem(LS_CONFIG_KEY, JSON.stringify({
       prices: cfg.prices,
       ctxMode: cfg.ctxMode, ctxDepth: cfg.ctxDepth,
       ctxTrimFiles: cfg.ctxTrimFiles, ctxDropImages: cfg.ctxDropImages,
-      ctxShowUsage: cfg.ctxShowUsage, temperature: cfg.temperature
+      ctxShowUsage: cfg.ctxShowUsage,
+      temperature: cfg.temperature,
+      provider: cfg.provider
     }));
   } catch(_){}
 }
@@ -227,23 +288,29 @@ async function loadApiKey(){
   let key = '';
   let baseDs = '';
   let baseOl = '';
+  let provider = '';
   try {
     if(typeof dbGetMeta === 'function'){
-      key    = (await dbGetMeta('apiKey', ''))            || '';
-      baseDs = (await dbGetMeta('baseUrl_deepseek', ''))  || '';
-      baseOl = (await dbGetMeta('baseUrl_ollama', ''))    || '';
+      key      = (await dbGetMeta('apiKey', ''))            || '';
+      baseDs   = (await dbGetMeta('baseUrl_deepseek', ''))  || '';
+      baseOl   = (await dbGetMeta('baseUrl_ollama', ''))    || '';
+      provider = (await dbGetMeta('provider', ''))          || '';
     } else {
-      key    = localStorage.getItem('chatd_apikey')       || '';
-      baseDs = localStorage.getItem('baseUrl_deepseek')   || '';
-      baseOl = localStorage.getItem('baseUrl_ollama')     || '';
+      key      = localStorage.getItem('chatd_apikey')       || '';
+      baseDs   = localStorage.getItem('baseUrl_deepseek')   || '';
+      baseOl   = localStorage.getItem('baseUrl_ollama')     || '';
+      provider = localStorage.getItem('chatd_provider')     || '';
     }
   } catch(e){ console.warn('[config] loadApiKey err', e); }
 
-  if(baseDs) CONFIG.baseUrl_deepseek = baseDs;
-  if(baseOl) CONFIG.baseUrl_ollama   = baseOl;
+  if(baseDs)   CONFIG.baseUrl_deepseek = baseDs;
+  if(baseOl)   CONFIG.baseUrl_ollama   = baseOl;
+  if(provider) CONFIG.provider         = provider;
   CONFIG.apiKey = key;
 
-  console.log('[config] loadApiKey:', key ? 'ключ есть (…' + key.slice(-4) + ')' : 'ключа нет',
+  console.log('[config] loadApiKey:',
+              key ? 'ключ есть (…' + key.slice(-4) + ')' : 'ключа нет',
+              '| provider:', CONFIG.provider || '(default)',
               '| deepseek:', CONFIG.baseUrl_deepseek || '(default)',
               '| ollama:', CONFIG.baseUrl_ollama || '(default)');
   return key;
@@ -284,25 +351,36 @@ async function fetchModels(apiUrl, apiKey){
   }
 }
 
+// ============================================================
+// Сохранить ключ + baseUrl + активного провайдера
+// ============================================================
 async function saveApiKey(key, url, provider){
   CONFIG.apiKey = key || '';
-  provider = provider || 'deepseek';
+  provider = provider || getActiveProvider();
+
   if(url !== undefined && url !== null && String(url).trim()){
     CONFIG['baseUrl_' + provider] = String(url).trim();
   }
+  CONFIG.provider = provider;
+
   try {
     if(typeof dbSetMeta === 'function'){
       await dbSetMeta('apiKey', CONFIG.apiKey);
       await dbSetMeta('baseUrl_deepseek', CONFIG.baseUrl_deepseek || '');
       await dbSetMeta('baseUrl_ollama',   CONFIG.baseUrl_ollama   || '');
+      await dbSetMeta('provider',         CONFIG.provider);
     } else {
       localStorage.setItem('chatd_apikey', CONFIG.apiKey);
       localStorage.setItem('baseUrl_deepseek', CONFIG.baseUrl_deepseek || '');
       localStorage.setItem('baseUrl_ollama',   CONFIG.baseUrl_ollama   || '');
+      localStorage.setItem('chatd_provider',   CONFIG.provider);
     }
   } catch(e){ console.warn('[config] saveApiKey err', e); }
+
   saveConfig(CONFIG);
-  console.log('[config] saveApiKey:', CONFIG.apiKey ? 'ok' : 'empty', '| provider:', provider);
+  console.log('[config] saveApiKey:',
+              CONFIG.apiKey ? 'ok' : 'empty',
+              '| provider:', provider);
 }
 
 async function clearApiKey(){

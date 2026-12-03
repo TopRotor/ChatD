@@ -35,64 +35,69 @@ function openSettings(){
   const modal   = $('settingsModal');
   if(!modal) return;
 
-    const _activeChat = (typeof getActiveChat === 'function') ? getActiveChat() : null;
-  if(urlEl)  urlEl.value  = (typeof getEndpoint === 'function') ? (getEndpoint(_activeChat) || '') : '';
-  if(keyEl)  keyEl.value  = CONFIG.apiKey || '';
+  // Активный пресет: сначала CONFIG.provider, потом fallback по URL текущего чата
+  const _activeChat = (typeof getActiveChat === 'function') ? getActiveChat() : null;
+  const _curUrl = (typeof getEndpoint === 'function') ? (getEndpoint(_activeChat) || '') : '';
 
-    const modelsList = (typeof getModelsList === 'function')
-    ? getModelsList()
-    : [];
-  if(modEl) modEl.value = modelsList.join(', ');
+  let presetKey = '';
+  if(typeof getActiveProvider === 'function'){
+    const ap = getActiveProvider();
+    if(PRESETS[ap]) presetKey = ap;
+  }
+  if(!presetKey && _curUrl){
+    for(const [k, p] of Object.entries(PRESETS)){
+      if(p.url && _curUrl.startsWith(p.url)){ presetKey = k; break; }
+    }
+  }
 
-  /* Цены: "model1:in:out, model2:in:out" */
+  // Заполняем поля из пресета (или из CONFIG, если пресет не определён)
+  if(presetEl) presetEl.value = presetKey;
+
+  const p = PRESETS[presetKey];
+  if(urlEl) urlEl.value = p ? p.url : _curUrl;
+  if(keyEl){
+    keyEl.value = presetKey ? (CONFIG['apiKey_' + presetKey] || '') : (CONFIG.apiKey || '');
+    keyEl.style.display = (p && p.needsKey === false) ? 'none' : '';
+  }
+  const keyLabel = document.querySelector('label[for="cfgKey"]');
+  if(keyLabel) keyLabel.style.display = (p && p.needsKey === false) ? 'none' : '';
+
+  // Витрина cfgModels — только для выбранного пресета
+  if(modEl){
+    if(p && !p.dynamicModels){
+      modEl.value = (p.models || []).join(', ');
+    } else if(p && p.dynamicModels){
+      modEl.value = 'Загрузка моделей…';
+      (async () => {
+        modEl.disabled = true;
+        try {
+          const list = await fetchModels(p.url, '');
+          modEl.value = list.length ? list.map(m => m.id).join(', ') : '(не удалось получить)';
+        } catch(_){
+          modEl.value = '(не удалось получить)';
+        }
+        modEl.disabled = false;
+      })();
+    } else {
+      modEl.value = '';
+    }
+  }
+
+  // Цены
   const priceParts = [];
   if(CONFIG.prices){
-    for(const [model, p] of Object.entries(CONFIG.prices)){
-      if(p && (p.in != null || p.out != null || p.prompt != null || p.completion != null)){
-        const pin  = (p.in  != null ? p.in  : (p.prompt     || 0));
-        const pout = (p.out != null ? p.out : (p.completion || 0));
+    for(const [model, pr] of Object.entries(CONFIG.prices)){
+      if(pr && (pr.in != null || pr.out != null || pr.prompt != null || pr.completion != null)){
+        const pin  = (pr.in  != null ? pr.in  : (pr.prompt     || 0));
+        const pout = (pr.out != null ? pr.out : (pr.completion || 0));
         priceParts.push(model + ':' + pin + ':' + pout);
       }
     }
   }
-  if(priceEl)  priceEl.value  = priceParts.join(', ');
-  if(presetEl) presetEl.value = '';
-
-    /* ---------- Локальный / облачный эндпоинт ---------- */
-  const _curUrl = (urlEl && urlEl.value) || '';
-  const isLocal = /localhost|127\.0\.0\.1|192\.168\.|10\./.test(_curUrl);
-  const keyLabel = document.querySelector('label[for="cfgKey"]');
-
-  if(isLocal){
-    if(presetEl) presetEl.value = 'ollama';
-    if(keyEl)    keyEl.style.display = 'none';
-    if(keyLabel) keyLabel.style.display = 'none';
-
-    if(modEl && typeof fetchModels === 'function'){
-      (async () => {
-        modEl.disabled = true;
-        const prevValue = modEl.value;
-        modEl.value = 'Загрузка моделей…';
-        const list = await fetchModels(_curUrl, '');
-        modEl.disabled = false;
-        if(list && list.length){
-          const ids = list.map(m => m.id);
-          const saved = modelsList.filter(id => id && !ids.includes(id));
-          const all = ids.concat(saved.map(id => id + ' (не найдена)'));
-          modEl.value = all.join(', ');
-        } else {
-          modEl.value = prevValue || modelsList.join(', ');
-        }
-      })();
-    }
-  } else {
-    if(keyEl)    keyEl.style.display = '';
-    if(keyLabel) keyLabel.style.display = '';
-  }
+  if(priceEl) priceEl.value = priceParts.join(', ');
 
   modal.classList.add('show');
 
-  // Восстанавливаем блок статистики при КАЖДОМ открытии
   if(typeof renderBalanceBox === 'function') renderBalanceBox();
   if(typeof renderStats      === 'function') renderStats();
   if(CONFIG.apiKey && typeof refreshBalance === 'function') refreshBalance();
@@ -104,33 +109,56 @@ function closeSettings(){
 }
 
 async function saveSettings(){
-  const key = ($('cfgKey')?.value || '').trim();
-  const url = ($('cfgUrl')?.value || '').trim();
+  const presetKey = cfgPreset ? cfgPreset.value : '';
+  const url       = cfgUrl ? cfgUrl.value.trim() : '';
+  const key       = cfgKey ? cfgKey.value.trim() : '';
 
-  const presetEl = $('cfgPreset');
-  const preset   = presetEl ? PRESETS[presetEl.value] : null;
-  const needsKey = preset ? (preset.needsKey !== false) : true;
-
-  if(needsKey && !key){
-    if(typeof toast === 'function') toast('Укажите API-ключ', 'error');
-    else alert('Укажите API-ключ');
-    return;
+  // 1. Сохраняем ключ/URL для выбранного пресета
+  if(presetKey){
+    await saveApiKey(key, url, presetKey);
+  } else {
+    if(key) CONFIG.apiKey = key;
+    if(url) CONFIG.baseUrl_deepseek = url;
   }
 
-    const _presetKey = (presetEl && presetEl.value) ? presetEl.value : 'deepseek';
-  if(typeof saveApiKey === 'function'){
-    await saveApiKey(key, url, _presetKey);
-  } else {
-    CONFIG.apiKey = key;
-    if(url) CONFIG['baseUrl_' + _presetKey] = url;
+  // 2. Витрина cfgModels — не трогаем пользовательский ввод, но обновляем
+  //    если пресет выбран и у него фиксированный список моделей
+  if(cfgModels && presetKey && PRESETS[presetKey]){
+    const p = PRESETS[presetKey];
+    if(!p.dynamicModels){
+      cfgModels.value = (p.models || []).join(', ');
+    }
+    // для dynamicModels оставляем то, что уже загружено в openSettings
+  }
+
+  // 3. Перерисовываем выпадашку в композере.
+  //    Передаём null → initModels сам возьмёт первую модель активного провайдера,
+  //    а не старую chat.model (иначе после смены пресета останется чужой model).
+  if(typeof initModels === 'function'){
+    initModels(null);
+  }
+
+  // 4. Если модель текущего чата больше не входит в активный провайдер —
+  //    переключаем чат на первую доступную модель
+  const _chat = (typeof getActiveChat === 'function') ? getActiveChat() : null;
+  if(_chat && typeof getAvailableModels === 'function'){
+    const avail = getAvailableModels(_chat);
+    const stillOk = avail.some(m =>
+      (typeof normalizeModelId === 'function')
+        ? normalizeModelId(m.id) === normalizeModelId(_chat.model)
+        : m.id === _chat.model
+    );
+    if(!stillOk && avail.length){
+      _chat.model = avail[0].id;
+      if(typeof saveState === 'function') saveState();
+      const ms = $('modelSelect');
+      if(ms) ms.value = avail[0].id;
+    }
   }
 
   closeSettings();
-
-  if(typeof renderBalanceBox === 'function') renderBalanceBox();
-  if(typeof renderStats      === 'function') renderStats();
-  if(CONFIG.apiKey && typeof refreshBalance === 'function') refreshBalance();
 }
+
 
 // ============================================================
 // МОДАЛКА ИЗОБРАЖЕНИЯ

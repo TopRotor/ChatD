@@ -119,25 +119,30 @@
 .sb-icon-btn svg{ width: 18px; height: 18px; }
 
 /* --- Кнопка «Новый чат» — единственное объявление --- */
+/* --- Кнопка «Новый чат» — стиль DeepSeek --- */
 .sb-btn{
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  justify-content: center;      /* ← текст по центру */
+  gap: 8px;
   width: 100%;
-  padding: var(--sp-2) var(--sp-3);
+  padding: 10px 16px;
   background: var(--accent);
   color: #fff;
   border: 0;
-  border-radius: var(--r-btn);
+  border-radius: 10px;          /* ← мягкое скругление */
   cursor: pointer;
   font: inherit;
   font-size: 14px;
   font-weight: 500;
-  text-align: left;
-  transition: background var(--t-fast);
+  letter-spacing: 0.1px;
+  text-align: center;           /* ← на случай, если текст в span */
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 .sb-btn:hover{ background: var(--accent-hover); }
+.sb-btn:active{ transform: scale(0.985); }
 .sb-btn svg{ width: 18px; height: 18px; flex-shrink: 0; }
+
 
 /* --- Панель массовых действий --- */
 .bulk-bar{
