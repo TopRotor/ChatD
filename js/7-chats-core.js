@@ -239,3 +239,7 @@ function closeDelete(){
   deleteTargetId = null;
   $('deleteModal').classList.remove('show');
 }
+
+// Алиас для совместимости (старый код вызывал db.saveChat)
+window.db = window.db || {};
+window.db.saveChat = window.db.saveChat || saveChat;
