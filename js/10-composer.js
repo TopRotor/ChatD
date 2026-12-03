@@ -43,6 +43,68 @@ function buildContextMessages(chat){
 }
 
 /* ────────────────────────────────────────────
+   VISION — определение «видит ли модель картинки»
+   ──────────────────────────────────────────── */
+const VISION_PATTERNS = [
+  /vision/i,
+  /llava/i,
+  /bakllava/i,
+  /minicpm-?v/i,
+  /qwen[\d.]*-?vl/i,
+  /deepseek-vl/i,
+  /moondream/i,
+  /gemma3/i,
+  /cogvlm/i,
+  /internvl/i,
+  /pixtral/i,
+  /idefics/i,
+  /phi-?3.*vision/i
+];
+
+function isVisionModelLocal(id){
+  if(!id) return false;
+  // 1) явная запись в MODELS
+  const m = (typeof MODELS !== 'undefined' ? MODELS : []).find(x => x.id === id);
+  if(m && m.vision === true)  return true;
+  if(m && m.vision === false) return false;
+  // 2) динамические модели — по regex
+  return VISION_PATTERNS.some(p => p.test(id));
+}
+
+/* ────────────────────────────────────────────
+   СООБЩЕНИЕ → OpenAI-совместимый формат
+   (работает и с Ollama /v1, и с OpenRouter, и с OpenAI)
+   ──────────────────────────────────────────── */
+function buildApiMessage(m){
+  const hasImages    = m.files && m.files.some(f => f.dataUrl && f.mime && f.mime.startsWith('image/'));
+  const hasTextFiles = m.files && m.files.some(f => f.text);
+
+  // Текстовые файлы → приклеиваем к content
+  let textContent = m.content || '';
+  if(hasTextFiles){
+    const txts = m.files.filter(f => f.text);
+    textContent += '\n\n' + txts.map(f => `[Файл: ${f.name}]\n${f.text}`).join('\n\n');
+  }
+
+  // Нет картинок — обычный string content
+  if(!hasImages){
+    return { role: m.role, content: textContent };
+  }
+
+  // Есть картинки — OpenAI vision-формат
+  const parts = [];
+  if(textContent) parts.push({ type: 'text', text: textContent });
+  m.files
+    .filter(f => f.dataUrl && f.mime && f.mime.startsWith('image/'))
+    .forEach(f => parts.push({
+      type: 'image_url',
+      image_url: { url: f.dataUrl }
+    }));
+
+  return { role: m.role, content: parts };
+}
+
+/* ────────────────────────────────────────────
    ПРЕВЬЮ ВЛОЖЕНИЙ
    ──────────────────────────────────────────── */
 function renderAttachPreview(){
@@ -215,16 +277,21 @@ async function send(){
   const text = $inp.value.trim();
   if(!text && !pendingFiles.length) return;
 
-  const apiKey = CONFIG.apiKey;
-  if(!apiKey){
+    const chat = state.chats.find(c => c.id === state.activeId);
+  if(!chat) return;
+
+  // ── Endpoint / ключ — по провайдеру модели чата ──
+  const apiKey  = (typeof getApiKey === 'function') ? getApiKey(chat) : (CONFIG.apiKey || '');
+  const endpoint = (typeof getEndpoint === 'function') ? getEndpoint(chat) : '';
+  const isLocal = /localhost|127\.0\.0\.1|192\.168\.|10\./.test(endpoint || '');
+
+  // Ключ нужен только для облака
+  if(!apiKey && !isLocal){
     if(typeof openModal === 'function') openModal('settingsModal');
     else if(typeof openSettings === 'function') openSettings();
     else alert('Сначала укажите API-ключ в настройках');
     return;
   }
-
-  const chat = state.chats.find(c => c.id === state.activeId);
-  if(!chat) return;
 
   // ─────────────────────────────────────────
   // 1) Вставляем user-сообщение
@@ -257,9 +324,10 @@ async function send(){
   // 2) Проверка «нет зрения у модели»
   // ─────────────────────────────────────────
   const hasImage = userMsg.files.some(f => f.mime && f.mime.startsWith('image/'));
-  const model    = (MODELS.find(m => m.id === chat.model) || MODELS[0] || { name: chat.model });
+  const model    = MODELS.find(m => m.id === chat.model)
+                || { id: chat.model, name: chat.model, vision: null };
 
-  if(hasImage && NO_VISION_MODELS.includes(chat.model)){
+  if(hasImage && !isVisionModelLocal(chat.model)){
     const warnMsg = {
       role: 'assistant',
       content: `⚠️ Модель **${model.name}** не видит изображения. Выберите vision-модель.`,
@@ -279,39 +347,14 @@ async function send(){
 
   let payloadMessages = ctxMessages
     .filter(m => m.role !== 'assistant' || (m.content && m.content.length))
-    .map(m => {
-      const out = { role: m.role, content: m.content || '' };
-      if(m.files && m.files.length){
-        const imgs = m.files.filter(f => f.dataUrl && f.mime && f.mime.startsWith('image/'));
-        if(imgs.length) out.images = imgs.map(f => f.dataUrl);
-
-        const txts = m.files.filter(f => f.text);
-        if(txts.length){
-          out.content = (out.content || '') + '\n\n' +
-            txts.map(f => `[Файл: ${f.name}]\n${f.text}`).join('\n\n');
-        }
-      }
-      return out;
-    });
+    .map(buildApiMessage);
 
   // Страховка: если вдруг пусто — отправляем всё
   if(!payloadMessages.length){
     console.warn('[context] empty after trim → fallback to full history');
     payloadMessages = chat.messages
       .filter(m => (m.content && m.content.length) || (m.files && m.files.length))
-      .map(m => {
-        const out = { role: m.role, content: m.content || '' };
-        if(m.files && m.files.length){
-          const imgs = m.files.filter(f => f.dataUrl && f.mime && f.mime.startsWith('image/'));
-          if(imgs.length) out.images = imgs.map(f => f.dataUrl);
-          const txts = m.files.filter(f => f.text);
-          if(txts.length){
-            out.content = (out.content || '') + '\n\n' +
-              txts.map(f => `[Файл: ${f.name}]\n${f.text}`).join('\n\n');
-          }
-        }
-        return out;
-      });
+      .map(buildApiMessage);
   }
 
   console.log(
@@ -322,7 +365,6 @@ async function send(){
   );
 
   if(!payloadMessages.length){
-    // Совсем пусто — не отправляем, показываем ошибку в UI
     const errMsg = {
       role: 'assistant',
       content: '⚠️ Контекст пуст — нечего отправлять в API.',
@@ -363,10 +405,10 @@ async function send(){
   isStreaming  = true;
   updateSendBtn();
 
-  let acc        = '';
-  let rafId      = null;
+  let acc          = '';
+  let rafId        = null;
   let lastRenderAt = 0;
-  let saveTimer  = null;
+  let saveTimer    = null;
 
   function flush(){
     if(rafId) return;
@@ -380,10 +422,9 @@ async function send(){
         lastRenderAt = now;
         contentEl.innerHTML = renderMarkdownSafe(acc);
         lazyHighlightAllIn(contentEl);
-         if(typeof autoScroll !== 'undefined' && autoScroll){
-    scrollToBottom();
-  }
-      
+        if(typeof autoScroll !== 'undefined' && autoScroll){
+          scrollToBottom();
+        }
       }
 
       if(!saveTimer){
@@ -393,22 +434,28 @@ async function send(){
   }
 
   try {
-    // ✅ endpoint
-    const url = String(CONFIG.apiUrl || '').replace(/\/+$/, '') + '/chat/completions';
+        // ✅ endpoint
+    const url = String(endpoint || '').replace(/\/+$/, '') + '/chat/completions';
+
+    // ✅ headers — Authorization только если есть ключ
+    const headers = { 'Content-Type': 'application/json' };
+    if(apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+
+    // ✅ body — stream_options только для облака
+    const reqBody = {
+      model: chat.model,
+      messages: payloadMessages,
+      temperature: chat.temperature ?? (DEFAULTS?.temperature ?? 0.7),
+      stream: true
+    };
+    if(!isLocal){
+      reqBody.stream_options = { include_usage: true };
+    }
 
     const resp = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + apiKey
-      },
-      body: JSON.stringify({
-        model: chat.model,
-        messages: payloadMessages,
-        temperature: chat.temperature ?? (DEFAULTS?.temperature ?? 0.7),
-        stream: true,
-        stream_options: { include_usage: true }   // ✅ usage в стриме
-      }),
+      headers,
+      body: JSON.stringify(reqBody),
       signal: myAbort.signal
     });
 
@@ -449,29 +496,31 @@ async function send(){
             if(statusEl.parentNode) statusEl.remove();
             flush();
           }
-        } catch(_) { /* ignore малformed lines */ }
+        } catch(_) { /* ignore malformed lines */ }
       }
     }
-// Обрабатываем остаток buffer
-if(buffer.trim()){
-  const lines = buffer.split('\n');
-  for(const line of lines){
-    const trimmed = line.trim();
-    if(!trimmed || !trimmed.startsWith('data:')) continue;
-    const payload = trimmed.slice(5).trim();
-    if(payload === '[DONE]') continue;
-    try{
-      const json = JSON.parse(payload);
-      if(json.usage){
-        assistantMsg.usage = json.usage;
+
+    // Обрабатываем остаток buffer
+    if(buffer.trim()){
+      const lines = buffer.split('\n');
+      for(const line of lines){
+        const trimmed = line.trim();
+        if(!trimmed || !trimmed.startsWith('data:')) continue;
+        const payload = trimmed.slice(5).trim();
+        if(payload === '[DONE]') continue;
+        try{
+          const json = JSON.parse(payload);
+          if(json.usage){
+            assistantMsg.usage = json.usage;
+          }
+          const delta = json?.choices?.[0]?.delta?.content;
+          if(delta){
+            acc += delta;
+          }
+        } catch(_) {}
       }
-      const delta = json?.choices?.[0]?.delta?.content;
-      if(delta){
-        acc += delta;
-      }
-    } catch(_) {}
-  }
-}
+    }
+
     if(statusEl.parentNode) statusEl.remove();
 
     assistantMsg.content = acc;
@@ -500,10 +549,10 @@ if(buffer.trim()){
       appendMsgMeta(bubble, assistantMsg);
     }
 
-   // Не трогаем autoScroll — если пользователь прокрутил вверх, оставляем как есть
-if(typeof autoScroll !== 'undefined' && autoScroll){
-  scrollToBottomStable();
-}
+    // Не трогаем autoScroll — если пользователь прокрутил вверх, оставляем как есть
+    if(typeof autoScroll !== 'undefined' && autoScroll){
+      scrollToBottomStable();
+    }
     saveState();
 
   } catch(e){
@@ -546,3 +595,5 @@ if(typeof autoScroll !== 'undefined' && autoScroll){
     $stopBtn.addEventListener('click', stopStreaming);
   }
 })();
+
+console.log('[10-composer] ok');

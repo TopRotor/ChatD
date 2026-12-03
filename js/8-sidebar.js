@@ -336,12 +336,18 @@ function chatSectionEl(title, chats, activeId, collapsedKey) {
       if (act === 'rename') await renameChat(id);
       if (act === 'copy')   copyChat(id);
       if (act === 'delete') {
-        if (typeof openDelete === 'function') openDelete(id);
+                if (typeof openDelete === 'function') openDelete(id);
         else if (confirm('Удалить чат?')) {
           const s = getState();
+          if (typeof dbDeleteChat === 'function') {
+            try { await dbDeleteChat(id); } catch (e) { console.warn('deleteChat:', e); }
+          }
+          if (typeof dirtyChatIds !== 'undefined' && dirtyChatIds) dirtyChatIds.delete(id);
           s.chats = s.chats.filter(c => c.id !== id);
-          if (window.db && db.deleteChat) await db.deleteChat(id);
-          if (s.activeId === id) s.activeId = null;
+          if (s.activeId === id) {
+            s.activeId = s.chats[0] ? s.chats[0].id : null;
+            if (typeof dbSetMeta === 'function') dbSetMeta('activeId', s.activeId || '').catch(() => {});
+          }
           renderChatList();
         }
       }

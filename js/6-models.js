@@ -2,14 +2,20 @@
 // 6. МОДЕЛИ
 // ============================================================
 function getModelsList(){
-  return (CONFIG.models && CONFIG.models.length) ? CONFIG.models : DEFAULTS.models;
+  return MODELS.map(m => m.id);
 }
+
+function getModelObjects(){
+  return MODELS;
+}
+
 function initModels(selected){
   $modelSelect.innerHTML = '';
   const models = getModelsList();
-  models.forEach(m => {
+  models.forEach(id => {
     const o = document.createElement('option');
-    o.value = m; o.textContent = m;
+    o.value = id;
+    o.textContent = (typeof findModel === 'function' && findModel(id) && findModel(id).name) || id;
     $modelSelect.appendChild(o);
   });
   if(selected && models.includes(selected)) $modelSelect.value = selected;

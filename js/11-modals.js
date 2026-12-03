@@ -35,12 +35,13 @@ function openSettings(){
   const modal   = $('settingsModal');
   if(!modal) return;
 
-  if(urlEl)  urlEl.value  = CONFIG.apiUrl || '';
+    const _activeChat = (typeof getActiveChat === 'function') ? getActiveChat() : null;
+  if(urlEl)  urlEl.value  = (typeof getEndpoint === 'function') ? (getEndpoint(_activeChat) || '') : '';
   if(keyEl)  keyEl.value  = CONFIG.apiKey || '';
 
-  const modelsList = (typeof getModelsList === 'function')
+    const modelsList = (typeof getModelsList === 'function')
     ? getModelsList()
-    : (CONFIG.models || []);
+    : [];
   if(modEl) modEl.value = modelsList.join(', ');
 
   /* Цены: "model1:in:out, model2:in:out" */
@@ -56,6 +57,38 @@ function openSettings(){
   }
   if(priceEl)  priceEl.value  = priceParts.join(', ');
   if(presetEl) presetEl.value = '';
+
+    /* ---------- Локальный / облачный эндпоинт ---------- */
+  const _curUrl = (urlEl && urlEl.value) || '';
+  const isLocal = /localhost|127\.0\.0\.1|192\.168\.|10\./.test(_curUrl);
+  const keyLabel = document.querySelector('label[for="cfgKey"]');
+
+  if(isLocal){
+    if(presetEl) presetEl.value = 'ollama';
+    if(keyEl)    keyEl.style.display = 'none';
+    if(keyLabel) keyLabel.style.display = 'none';
+
+    if(modEl && typeof fetchModels === 'function'){
+      (async () => {
+        modEl.disabled = true;
+        const prevValue = modEl.value;
+        modEl.value = 'Загрузка моделей…';
+        const list = await fetchModels(_curUrl, '');
+        modEl.disabled = false;
+        if(list && list.length){
+          const ids = list.map(m => m.id);
+          const saved = modelsList.filter(id => id && !ids.includes(id));
+          const all = ids.concat(saved.map(id => id + ' (не найдена)'));
+          modEl.value = all.join(', ');
+        } else {
+          modEl.value = prevValue || modelsList.join(', ');
+        }
+      })();
+    }
+  } else {
+    if(keyEl)    keyEl.style.display = '';
+    if(keyLabel) keyLabel.style.display = '';
+  }
 
   modal.classList.add('show');
 
@@ -74,11 +107,22 @@ async function saveSettings(){
   const key = ($('cfgKey')?.value || '').trim();
   const url = ($('cfgUrl')?.value || '').trim();
 
+  const presetEl = $('cfgPreset');
+  const preset   = presetEl ? PRESETS[presetEl.value] : null;
+  const needsKey = preset ? (preset.needsKey !== false) : true;
+
+  if(needsKey && !key){
+    if(typeof toast === 'function') toast('Укажите API-ключ', 'error');
+    else alert('Укажите API-ключ');
+    return;
+  }
+
+    const _presetKey = (presetEl && presetEl.value) ? presetEl.value : 'deepseek';
   if(typeof saveApiKey === 'function'){
-    await saveApiKey(key, url || CONFIG.apiUrl);
+    await saveApiKey(key, url, _presetKey);
   } else {
     CONFIG.apiKey = key;
-    CONFIG.apiUrl = url || CONFIG.apiUrl;
+    if(url) CONFIG['baseUrl_' + _presetKey] = url;
   }
 
   closeSettings();

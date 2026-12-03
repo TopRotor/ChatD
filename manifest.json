@@ -1,6 +1,6 @@
 {
-  "name": "ChatD",
-  "short_name": "ChatD",
+  "name": "DSChat",
+  "short_name": "DSChat",
   "description": "Локальный веб-клиент для чатов с LLM",
   "start_url": "./index.html",
   "scope": "./",

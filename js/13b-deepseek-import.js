@@ -25,8 +25,8 @@ function convertDeepSeekSession(session){
   if(!msgs.length) return null;
   return {
     id: 'ds-' + (session.id || uid()),
-    title: session.title || 'DeepSeek чат',
-    model: getModelsList()[0],
+        title: session.title || 'DeepSeek чат',
+    model: DEFAULT_MODEL_ID,
     messages: msgs,
     createdAt: session.inserted_at ? Date.parse(session.inserted_at) : Date.now(),
     pinned: !!session.pinned,

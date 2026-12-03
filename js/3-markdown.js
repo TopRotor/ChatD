@@ -63,6 +63,43 @@ function renderMarkdownSafe(text){
     return '<pre>' + escapeHtml(text) + '</pre>';
   }
 }
+function renderMarkdownUserSafe(text){
+  if(!text) return '';
+  try {
+    // 1) ЭКРАНИРУЕМ HTML-теги в пользовательском вводе:
+    //    <div>  →  &lt;div&gt;
+    //    <script>  →  &lt;script&gt;
+    //    Это ГЛАВНОЕ — теперь markdown-it не увидит живой HTML.
+    const escaped = String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    // 2) Прогоняем через markdown — **жирный**, `код`, ```блоки```, списки работают
+    const raw = md.render(escaped);
+
+    // 3) Санитизация — на случай, если markdown-it что-то странное сгенерил
+    //    (например, из ```html``` блока, где fence-правило вставило <div class="code-block">)
+    return DOMPurify.sanitize(raw, {
+      ALLOWED_TAGS: [
+        'p','br','hr','strong','b','em','i','u','s','del','code','pre','span',
+        'ul','ol','li','blockquote','a','h1','h2','h3','h4','h5','h6',
+        'table','thead','tbody','tr','th','td',
+        'div','button','svg','use','symbol','rect','path','circle','polyline'
+      ],
+      ALLOWED_ATTR: [
+        'href','title','target','rel','class','data-act','xlink:href','viewBox',
+        'fill','stroke','stroke-width','stroke-linecap','stroke-linejoin',
+        'x','y','width','height','rx','ry','points','d','cx','cy','r'
+      ],
+      FORBID_TAGS: ['script','style','iframe','object','embed','form','input','img','video','audio','source','link','meta'],
+      FORBID_ATTR: ['onerror','onload','onclick','onmouseover','onfocus','on*']
+    });
+  } catch(e){
+    console.warn('markdown-it (user):', e);
+    return '<pre>' + escapeHtml(text) + '</pre>';
+  }
+}
 
 function lazyHighlightAllIn(_root){ /* no-op */ }
 
@@ -141,3 +178,4 @@ document.addEventListener('click', async (e) => {
     }
   }
 });
+

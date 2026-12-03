@@ -52,15 +52,18 @@ function updateContextBtn(){
 
 /* Баланс DeepSeek: /user/balance */
 async function refreshBalance(){
-  if(!CONFIG.apiKey) return;
+  const activeChat = (typeof getActiveChat === 'function') ? getActiveChat() : null;
+  const apiKey  = (typeof getApiKey === 'function') ? getApiKey(activeChat) : (CONFIG.apiKey || '');
+  const endpoint = (typeof getEndpoint === 'function') ? getEndpoint(activeChat) : '';
+  if(!apiKey) return;
   const box = $('balanceBox');
   if(box) box.classList.add('loading');
   try {
-    const base = CONFIG.apiUrl.replace(/\/+$/, '');
+    const base = String(endpoint || '').replace(/\/+$/, '');
     // DeepSeek поддерживает /user/balance
     if(!/deepseek\.com/i.test(base)){ renderBalanceBox(); return; }
     const resp = await fetch(base + '/user/balance', {
-      headers: { 'Authorization': 'Bearer ' + CONFIG.apiKey }
+      headers: { 'Authorization': 'Bearer ' + apiKey }
     });
     if(!resp.ok){ renderBalanceBox(); return; }
     const data = await resp.json();

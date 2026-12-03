@@ -1,0 +1,100 @@
+/* ============================================================
+   _composer-chips.css — настройки над полем ввода
+   .composer-settings: модель + контекст + API
+   ============================================================ */
+
+/* --- Строка настроек над .input-box --- */
+.composer-settings{
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 2px var(--sp-2);
+  flex-wrap: wrap;
+}
+
+/* Общий вид чипов внутри настроек — компактнее header-кнопок */
+.composer-settings .header-btn,
+.composer-settings .ctx-btn,
+.composer-settings #modelSelect{
+  height: 30px;
+  border-radius: var(--r-btn);
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  font-size: 12px;
+  padding: 0 10px;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+  cursor: pointer;
+}
+.composer-settings .header-btn:hover,
+.composer-settings .ctx-btn:hover{
+  background: var(--bg-elev-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.composer-settings .header-btn:focus-visible,
+.composer-settings .ctx-btn:focus-visible,
+.composer-settings #modelSelect:focus-visible{
+  outline: 2px solid var(--accent-30);
+  outline-offset: 1px;
+}
+
+/* --- Модель (селект) — своя стрелка, ограниченная ширина --- */
+.composer-settings #modelSelect{
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 24px;
+  max-width: 200px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--text);
+}
+.composer-settings #modelSelect option{
+  background: var(--bg-elev);
+  color: var(--text);
+}
+
+/* --- Иконки внутри чипов --- */
+.composer-settings .header-btn .icon,
+.composer-settings .ctx-btn .icon{
+  width: 14px;
+  height: 14px;
+}
+
+/* --- Бейдж контекста — компактный --- */
+.composer-settings .ctx-badge{
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+
+/* --- Мобилка: экономим место --- */
+@media (max-width: 640px){
+  .composer-settings{
+    gap: 6px;
+    padding: 0 0 6px;
+  }
+  .composer-settings #modelSelect{
+    max-width: 140px;
+    font-size: 11px;
+    padding: 0 22px 0 8px;
+  }
+  .composer-settings .header-btn,
+  .composer-settings .ctx-btn{
+    padding: 0 8px;
+  }
+  /* На узких экранах прячем бейдж — иконка важнее */
+  .composer-settings .ctx-badge{
+    display: none;
+  }
+}

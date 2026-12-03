@@ -3,19 +3,42 @@
 // Стратегия: cache-first для локальных и CDN, network-only для API
 // ============================================================
 
-const CACHE_NAME = 'chatd-v0.9.0';
+const CACHE_NAME = 'chatd-v0.9.3';
 
 // Локальные файлы, которые кэшируем при установке
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+
+  // CSS — агрегаторы
   './css/1-variables.css',
   './css/2-base.css',
   './css/3-layout.css',
   './css/4-messages.css',
-  './css/5-componets.css',
+  './css/5-components.css',
   './css/6-responsive.css',
+
+  // CSS — партиалы (для гарантированного офлайна)
+  './css/3-layout/_sidebar.css',
+  './css/3-layout/_header.css',
+  './css/3-layout/_composer.css',
+  './css/3-layout/_main.css',
+  './css/3-layout/_misc.css',
+
+  './css/4-messages/_msg-base.css',
+  './css/4-messages/_msg-actions.css',
+  './css/4-messages/_markdown.css',
+  './css/4-messages/_attachments.css',
+
+  './css/5-components/_aliases.css',
+  './css/5-components/_chat-item.css',
+  './css/5-components/_chat-section.css',
+  './css/5-components/_header-chips.css',
+  "./css/5-components/_composer-chips.css",
+  './css/5-components/_menu.css',
+  './css/5-components/_modal.css',
+  './css/5-components/_overlay.css',
   './js/0-utils.js',
   './js/1-config.js',
   './js/2-state.js',
@@ -33,6 +56,7 @@ const CORE_ASSETS = [
   './js/13b-deepseek-import.js',
   './js/14-init.js',
   './js/15-mobile.js',
+  './icons/icon-28.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-192.png',

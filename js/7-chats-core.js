@@ -57,7 +57,7 @@ function saveChat(chat){
 function createChat(render){
   if(render === undefined) render = true;
   const chat = {
-    id: uid(), title: 'Новый чат', model: getModelsList()[0],
+    id: uid(), title: 'Новый чат', model: DEFAULT_MODEL_ID,
     messages: [], createdAt: Date.now(), pinned: false, source: 'local',
     context: { mode: 'normal', depth: 6, trimFiles: true, dropImages: true, showUsage: true }
   };
@@ -67,15 +67,29 @@ function createChat(render){
   if(render){ renderChatList(); renderMessages(); updateHeader(); updateContextBtn(); }
 }
 
-function deleteChat(id){
-  selectedChatIds.delete(id);
-  state.chats = state.chats.filter(c => c.id !== id);
-  dbDeleteChat(id).catch(e => console.warn('deleteChat:', e));
-  if(state.activeId === id){
+async function deleteChat(id){
+  const removedId = id;
+  // 1) Удаляем из хранилища ДО обновления UI — чтобы после reload не resurrect'илось
+  try {
+    await dbDeleteChat(removedId);
+  } catch(e){
+    console.warn('deleteChat:', e);
+  }
+  // 2) Чистим рабочие наборы состояния
+  selectedChatIds.delete(removedId);
+  if(typeof dirtyChatIds !== 'undefined' && dirtyChatIds) dirtyChatIds.delete(removedId);
+  state.chats = state.chats.filter(c => c.id !== removedId);
+  // 3) Если удалили активный — переключаем на первый доступный
+  if(state.activeId === removedId){
     state.activeId = state.chats[0] ? state.chats[0].id : null;
     if(!state.activeId) createChat(false);
   }
-  saveState();
+  // 4) Сохраняем новый activeId в meta (delete уже завершён)
+  if(typeof dbSetMeta === 'function'){
+    dbSetMeta('activeId', state.activeId || '').catch(e => console.warn('deleteChat meta:', e));
+  } else {
+    saveState();
+  }
   renderChatList(); renderMessages(); updateHeader();
   updateBulkBar();
 }
@@ -130,10 +144,15 @@ function closeBulkDelete(){
   $('bulkDeleteModal').classList.remove('show');
 }
 
-function confirmBulkDelete(){
+async function confirmBulkDelete(){
   if(!bulkDeleteIds || !bulkDeleteIds.size){ closeBulkDelete(); return; }
   const ids = Array.from(bulkDeleteIds);
-  for(const id of ids) dbDeleteChat(id).catch(e => console.warn(e));
+  // await удаления из IndexedDB ДО обновления state/UI (иначе reload resurrect'ит)
+  await Promise.all(ids.map(id => dbDeleteChat(id).catch(e => console.warn(e))));
+  for(const id of ids){
+    selectedChatIds.delete(id);
+    if(typeof dirtyChatIds !== 'undefined' && dirtyChatIds) dirtyChatIds.delete(id);
+  }
   state.chats = state.chats.filter(c => !bulkDeleteIds.has(c.id));
   if(!state.chats.find(c => c.id === state.activeId)){
     state.activeId = state.chats[0] ? state.chats[0].id : null;

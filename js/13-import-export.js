@@ -6,8 +6,8 @@
 // ---------- ЭКСПОРТ ВСЕХ ----------
 function exportChats(){
   const payload = {
-    version: 2, exportedAt: new Date().toISOString(),
-    config: { apiUrl: CONFIG.apiUrl, models: CONFIG.models },
+        version: 2, exportedAt: new Date().toISOString(),
+    config: { defaultModel: DEFAULT_MODEL_ID, models: getModelsList() },
     chats: state.chats,
     activeId: state.activeId
   };
@@ -28,8 +28,8 @@ function exportSelectedChats(){
   }
   const chats = state.chats.filter(c => selectedChatIds.has(c.id));
   const payload = {
-    version: 2, exportedAt: new Date().toISOString(),
-    config: { apiUrl: CONFIG.apiUrl, models: CONFIG.models },
+        version: 2, exportedAt: new Date().toISOString(),
+    config: { defaultModel: DEFAULT_MODEL_ID, models: getModelsList() },
     chats: chats,
     activeId: chats[0] ? chats[0].id : null,
     partial: true
@@ -55,7 +55,8 @@ function importChats(file){
         .map(c => ({
           id: c.id,
           title: typeof c.title === 'string' ? c.title : 'Импортированный чат',
-          model: typeof c.model === 'string' ? c.model : getModelsList()[0],
+
+          model: typeof c.model === 'string' ? c.model : DEFAULT_MODEL_ID,
           messages: c.messages.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string'),
           createdAt: c.createdAt || Date.now(),
           pinned: !!c.pinned,
@@ -259,7 +260,6 @@ async function migrateFromLocalStorage(){
       if(!c || !c.id) continue;
       const chat = {
         id: c.id,
-        title: c.title || 'Импортированный чат',
         model: c.model || (typeof getModelsList === 'function' ? getModelsList()[0] : ''),
         messages: Array.isArray(c.messages) ? c.messages : [],
         createdAt: c.createdAt || Date.now(),

@@ -1,6 +1,32 @@
 // ============================================================
 // 14. INIT
 // ============================================================
+
+// Миграция моделей: если модель чата неизвестна — сброс на дефолтную.
+// Известные модели (в т.ч. с :latest или префиксом провайдера) НЕ трогаем.
+async function migrateModels(){
+  if(typeof state === 'undefined' || !Array.isArray(state.chats)) return;
+  const def = (typeof findModel === 'function') ? findModel(DEFAULT_MODEL_ID) : null;
+  const defProvider = (def && def.provider) || 'deepseek';
+  let changed = 0;
+  for(const c of state.chats){
+    if(!c) continue;
+    const known = (typeof findModel === 'function') ? findModel(c.model) : null;
+    if(!known){
+      c.model = DEFAULT_MODEL_ID;
+      c.provider = defProvider;
+      if(typeof dbPutChat === 'function'){
+        try { await dbPutChat(c); } catch(e){ console.warn('[migrateModels] dbPutChat err', e); }
+      }
+      changed++;
+    }
+  }
+  if(changed){
+    console.log('[migrateModels] сброшено на', DEFAULT_MODEL_ID + ':', changed, 'чат(ов)');
+    if(typeof saveState === 'function'){ try { saveState(); } catch(_){} }
+  }
+}
+
 function init(){
   if(typeof initTheme === 'function') initTheme();
 
@@ -10,9 +36,10 @@ function init(){
     try {
       if(typeof requestPersistent === 'function') await requestPersistent();
 
-      try { if(typeof migrateFromLocalStorage === 'function') await migrateFromLocalStorage(); } catch(_) {}
+            try { if(typeof migrateFromLocalStorage === 'function') await migrateFromLocalStorage(); } catch(_) {}
 
       await loadState();
+      try { await migrateModels(); } catch(e){ console.warn('[migrateModels] skipped:', e && e.message || e); }
       await loadApiKey();
 
       const active = (typeof getActiveChat === 'function')
@@ -232,11 +259,41 @@ if(settingsBtn && typeof openSettings === 'function') settingsBtn.onclick = open
   });
 
   const cfgPreset = $('cfgPreset');
-  if(cfgPreset) cfgPreset.onchange = function(){
+  if(cfgPreset) cfgPreset.onchange = async function(){
     const p = PRESETS[cfgPreset.value];
     if(!p) return;
     const cfgUrl = $('cfgUrl'); if(cfgUrl) cfgUrl.value = p.url;
-    const cfgModels = $('cfgModels'); if(cfgModels) cfgModels.value = (p.models || []).join(', ');
+    const cfgModels = $('cfgModels');
+
+    // Ключ: скрыть/показать строку с полем API-ключа
+    const keyEl = $('cfgKey');
+    const keyLabel = document.querySelector('label[for="cfgKey"]');
+    const needsKey = (p.needsKey !== false);
+    if(keyEl){
+      keyEl.style.display = needsKey ? '' : 'none';
+      if(!needsKey) keyEl.value = '';
+    }
+    if(keyLabel) keyLabel.style.display = needsKey ? '' : 'none';
+
+    // Модели: динамика через fetchModels для dynamicModels-пресетов
+    if(cfgModels && p.dynamicModels){
+      if(typeof fetchModels === 'function'){
+        cfgModels.value = 'Загрузка моделей…';
+        cfgModels.disabled = true;
+        const list = await fetchModels(p.url, '');
+        cfgModels.disabled = false;
+        if(list && list.length){
+          cfgModels.value = list.map(m => m.id).join(', ');
+        } else {
+          cfgModels.value = '';
+          if(typeof toast === 'function') toast('Не удалось получить список моделей (проверьте, запущен ли Ollama)', 'error');
+          else alert('Не удалось получить список моделей (проверьте, запущен ли Ollama)');
+        }
+      }
+    } else if(cfgModels){
+      cfgModels.disabled = false;
+      cfgModels.value = (p.models || []).join(', ');
+    }
   };
 
   ['settingsModal','deleteModal','previewModal','imgModal','contextModal'].forEach(function(id){

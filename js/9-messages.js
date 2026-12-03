@@ -158,15 +158,25 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
     if(filesBox.children.length) bubble.appendChild(filesBox);
   }
 
-  // 2) контент
+   // 2) контент
   const contentEl = document.createElement('div');
   contentEl.className = 'content';
   if(text){
-    contentEl.innerHTML = renderMarkdownSafe(text);
+    // ← FIX: для user-сообщений экранируем HTML ДО markdown-рендера.
+    //         Markdown (**жирный**, `код`, ```блоки```, списки) продолжит работать,
+    //         а <div>, <script>, <img onerror=...> покажутся как текст.
+    //         Для assistant оставляем как было (там HTML-превью может быть нужно).
+  if(role === 'user'){
+  contentEl.innerHTML = renderMarkdownUserSafe(text);
+} else {
+  contentEl.innerHTML = renderMarkdownSafe(text);
+}
+
   } else if(role === 'assistant'){
     contentEl.innerHTML = '';
   }
   bubble.appendChild(contentEl);
+
 
   if(role === 'assistant' && msg){
     appendMsgMeta(bubble, msg);
