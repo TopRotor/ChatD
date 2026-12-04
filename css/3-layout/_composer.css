@@ -1,7 +1,20 @@
 /* ============================================================
-   _composer.css — #composer, .input-box, #inp, #attachBtn,
-                    #sendBtn, #stopBtn, .hint, .attachments
-   Вынесено из 3-layout.css. Стили не менялись.
+   _composer.css — под разметку:
+   #composer
+     #scrollDownBtn
+     .composer-container
+       #inp
+       .composer-toolbar
+         #settingsBtn.tool-btn
+         .model-wrap > #modelSelect
+         #contextBtn.tool-btn.ctx-btn > .ctx-badge
+         .toolbar-spacer
+         #attachBtn.tool-btn
+         #fileInput[hidden]
+         #stopBtn.tool-btn
+         #sendBtn.send-btn
+     #attachPreview.attachments
+     .hint
    ============================================================ */
 
 /* ============================================================
@@ -14,22 +27,26 @@
   margin: 0 auto;
   width: 100%;
   flex-shrink: 0;
+  position: relative;              /* точка отсчёта для #scrollDownBtn */
 }
 
-.input-box{
+/* Контейнер поля ввода */
+.composer-container{
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--r-input);
-  padding: 8px 10px 8px 8px;
+  padding: 8px;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
   gap: 6px;
   transition: border-color var(--t-base);
 }
-.input-box:focus-within{ border-color: var(--accent); }
+.composer-container:focus-within{ border-color: var(--accent); }
 
+/* Поле ввода */
 #inp{
-  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
   background: transparent;
   border: 0;
   color: var(--text);
@@ -38,65 +55,156 @@
   line-height: 1.5;
   max-height: 180px;
   font-family: inherit;
-  padding: 8px 4px;
+  padding: 4px 6px;
 }
 #inp:focus{ outline: none; }
+#inp::placeholder{ color: var(--text-faint); }
 
-#attachBtn,
-#sendBtn,
-#stopBtn{
+/* ============================================================
+   TOOLBAR
+   ============================================================ */
+.composer-toolbar{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.toolbar-spacer{ flex: 1 1 auto; }
+
+/* ============================================================
+   ОБЩИЕ КРУГЛЫЕ КНОПКИ
+   ============================================================ */
+.tool-btn,
+.send-btn{
   border: 0;
   cursor: pointer;
   flex-shrink: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 50%;              /* круг */
   transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
 }
 
-#attachBtn{
-  background: none;
-  color: var(--text-mute);
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-btn);
+.tool-btn .icon,
+.send-btn .icon{
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-#attachBtn svg{ width: 18px; height: 18px; }
-#attachBtn:hover{
+
+/* --- Служебные кнопки (⚙, контекст, +) --- */
+.tool-btn{
+  background: transparent;
+  color: var(--text-mute);
+}
+.tool-btn:hover{
   background: var(--bg-elev-2);
   color: var(--text);
 }
+.tool-btn:active{ transform: scale(.96); }
 
-#sendBtn{
+/* --- Кнопка «Отправить» --- */
+.send-btn{
   background: var(--accent);
   color: #fff;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-btn);
+  width: 36px;
+  height: 36px;
 }
-#sendBtn svg{ width: 16px; height: 16px; }
-#sendBtn:disabled{
+.send-btn .icon{ width: 18px; height: 18px; }
+.send-btn:disabled{
   background: var(--bg-elev-2);
   color: var(--text-faint);
   cursor: not-allowed;
 }
-#sendBtn:hover:not(:disabled){ background: var(--accent-hover); }
+.send-btn:hover:not(:disabled){ background: var(--accent-hover); }
+.send-btn:active:not(:disabled){ transform: scale(.96); }
 
-/* --- Stop --- */
+/* --- Кнопка «Стоп» --- */
 #stopBtn{
   display: none;
   background: var(--danger);
   color: #fff;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-btn);
+  width: 36px;
+  height: 36px;
   box-shadow: var(--shadow-sm);
 }
-#stopBtn.show{ display: flex; }
+#stopBtn.show{ display: inline-flex; }
 #stopBtn:hover{ background: var(--danger-hover); }
 #stopBtn:active{ transform: scale(.97); }
-#stopBtn svg{ width: 16px; height: 16px; }
+#stopBtn .icon{
+  width: 16px;
+  height: 16px;
+  fill: currentColor;      /* залитый белый квадрат */
+  stroke: none;
+}
 
+/* ============================================================
+   МОДЕЛЬ
+   ============================================================ */
+.model-wrap{
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+#modelSelect{
+  background: var(--bg-elev-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  line-height: 1.2;
+  max-width: 150px;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+#modelSelect:hover{ border-color: var(--accent); }
+#modelSelect:focus{ outline: none; border-color: var(--accent); }
+
+/* ============================================================
+   БЕЙДЖ КОНТЕКСТА
+   ============================================================ */
+.ctx-btn{ position: relative; }
+.ctx-badge{
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 4px;
+  min-width: 14px;
+  text-align: center;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* ============================================================
+   ПРЕВЬЮ ВЛОЖЕНИЙ
+   ============================================================ */
+.attachments{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--sp-2);
+  padding: 0 var(--sp-1);
+}
+
+/* ============================================================
+   ПОДСКАЗКА
+   ============================================================ */
 .hint{
   text-align: center;
   font-size: 11px;
@@ -104,10 +212,40 @@
   margin-top: var(--sp-2);
 }
 
-.attachments{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: var(--sp-2);
-  padding: 0 var(--sp-1);
+/* ============================================================
+   КНОПКА «ВНИЗ» (#scrollDownBtn)
+   Справа, чуть выше композера. Работает на всех ширинах.
+   ============================================================ */
+#scrollDownBtn{
+  position: absolute;
+  right: 24px;                     /* прижали к правому краю */
+  left: auto;                      /* сбросили left, чтобы не было конфликта */
+  bottom: calc(100% + 12px);       /* 100% высоты #composer, отступ 12px вверх */
+  transform: none;                 /* убрали сдвиг на половину ширины */
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  z-index: var(--z-sticky);
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+#scrollDownBtn.show{ display: inline-flex; }
+#scrollDownBtn:hover{ background: var(--bg-elev); }
+#scrollDownBtn:active{ transform: scale(.95); }
+#scrollDownBtn .icon{
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

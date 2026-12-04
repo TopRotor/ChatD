@@ -280,6 +280,9 @@ async function send(){
     const chat = state.chats.find(c => c.id === state.activeId);
   if(!chat) return;
 
+  // ✅ при отправке всегда включаем автоскролл вниз
+  autoScroll = true;
+
   // ── Endpoint / ключ — по провайдеру модели чата ──
   const apiKey  = (typeof getApiKey === 'function') ? getApiKey(chat) : (CONFIG.apiKey || '');
   const endpoint = (typeof getEndpoint === 'function') ? getEndpoint(chat) : '';
@@ -318,7 +321,7 @@ async function send(){
   renderAttachPreview();
   updateSendBtn();
 
-  appendMessageEl('user', userMsg.content, userMsg.files, userMsg.fileContents, false);
+  appendMessageEl('user', userMsg.content, userMsg.files, userMsg.fileContents, true);
 
   // ─────────────────────────────────────────
   // 2) Проверка «нет зрения у модели»
@@ -422,8 +425,8 @@ async function send(){
         lastRenderAt = now;
         contentEl.innerHTML = renderMarkdownSafe(acc);
         lazyHighlightAllIn(contentEl);
-        if(typeof autoScroll !== 'undefined' && autoScroll){
-          scrollToBottom();
+        if(autoScroll){
+          scrollToBottomStable();
         }
       }
 
@@ -550,7 +553,7 @@ async function send(){
     }
 
     // Не трогаем autoScroll — если пользователь прокрутил вверх, оставляем как есть
-    if(typeof autoScroll !== 'undefined' && autoScroll){
+    if(autoScroll){
       scrollToBottomStable();
     }
     saveState();
@@ -572,7 +575,7 @@ async function send(){
       }
     }
 
-    appendMsgMeta(bubble, assistantMsg);
+        appendMsgMeta(bubble, assistantMsg);
     scrollToBottomStable();
     saveState();
 

@@ -108,13 +108,13 @@
   #attachBtn{ width: 34px; height: 34px; }
   .hint{ font-size: 10px; }
 
-  /* --- Кнопка "вниз" --- */
-  #scrollDownBtn{
-    bottom: 88px;
-    width: 34px;
-    height: 34px;
-  }
-
+/* --- Кнопка "вниз" --- */
+#scrollDownBtn{
+  right: 12px;
+  bottom: calc(100% + 8px); /* меньше отступ сверху */
+  width: 34px;
+  height: 34px;
+}
   /* --- Модалки --- */
   .modal-overlay{ padding: var(--sp-3); }
   .modal{

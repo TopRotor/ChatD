@@ -7,19 +7,29 @@
 // ============================================================
 const MESSAGES_PER_PAGE = 30;
 
-function scrollToBottomStable(){
-  const el = $messages;
-  if(!el) return;
-  const toEnd = () => { el.scrollTop = el.scrollHeight; };
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      toEnd();
-      setTimeout(toEnd, 80);
-      setTimeout(toEnd, 300);
-    });
+// --- Логика сворачивания длинных сообщений ---
+function initExpandButtons() {
+  document.querySelectorAll('.msg.user-msg .bubble').forEach(bubble => {
+    // Если кнопка уже создана или сообщение короткое — пропускаем
+    if (bubble.dataset.hasExpand) return;
+    if (bubble.scrollHeight <= 300) return;
+
+    bubble.dataset.hasExpand = 'true';
+    
+    const btn = document.createElement('button');
+    btn.className = 'expand-btn';
+    btn.textContent = 'Показать полностью';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const isExpanded = bubble.classList.toggle('expanded');
+      btn.textContent = isExpanded ? 'Свернуть' : 'Показать полностью';
+    };
+    
+    // Вставляем кнопку в .msg-body сразу после пузыря
+    bubble.parentNode.insertBefore(btn, bubble.nextSibling);
   });
 }
-
+// ----------------------------------------------
 
 function renderEmptyState(){
   $messages.innerHTML =
@@ -52,7 +62,6 @@ function renderMessages(){
     frag.appendChild(divider);
   }
 
-  // ← NEW: передаём реальный индекс из state, чтобы copy брал исходный текст
   toRender.forEach((m, i) => {
     const realIdx = startFrom + i;
     appendMessageElToFrag(frag, m.role, m.content, m.files, m.fileContents, m, realIdx);
@@ -61,10 +70,13 @@ function renderMessages(){
   $messages.innerHTML = '';
   $messages.appendChild(frag);
 
- autoScroll = true;
-scrollToBottomStable(true);   // <-- force
+  autoScroll = true;
+  scrollToBottomStable(true);
   updateScrollBtn();
   lazyHighlightAllIn($messages);
+  
+  // --- Инициализируем кнопки для истории чата ---
+  initExpandButtons(); 
 }
 
 function renderMessagesPaged(extra){
@@ -87,7 +99,6 @@ function renderMessagesPaged(extra){
     frag.appendChild(divider);
   }
 
-  // ← NEW: реальный индекс
   toRender.forEach((m, i) => {
     const realIdx = startFrom + i;
     appendMessageElToFrag(frag, m.role, m.content, m.files, m.fileContents, m, realIdx);
@@ -104,6 +115,9 @@ function renderMessagesPaged(extra){
     $messages.scrollTop = newH - prevScrollHeight;
   });
   updateScrollBtn();
+  
+  // --- Инициализируем кнопки для подгруженных старых сообщений ---
+  initExpandButtons();
 }
 
 /* ---------- Внутренний рендер сообщения (общий для frag и живого) ---------- */
@@ -114,7 +128,6 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
   const msgEl = document.createElement('div');
   msgEl.className = 'msg ' + (role === 'user' ? 'user-msg' : 'ai-msg');
   if(msg && msg.status) msgEl.dataset.status = msg.status;
-  // ← NEW: сохраняем индекс для copy
   if(typeof idx === 'number') msgEl.dataset.idx = idx;
 
   const avatar = document.createElement('div');
@@ -162,21 +175,15 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
   const contentEl = document.createElement('div');
   contentEl.className = 'content';
   if(text){
-    // ← FIX: для user-сообщений экранируем HTML ДО markdown-рендера.
-    //         Markdown (**жирный**, `код`, ```блоки```, списки) продолжит работать,
-    //         а <div>, <script>, <img onerror=...> покажутся как текст.
-    //         Для assistant оставляем как было (там HTML-превью может быть нужно).
-  if(role === 'user'){
-  contentEl.innerHTML = renderMarkdownUserSafe(text);
-} else {
-  contentEl.innerHTML = renderMarkdownSafe(text);
-}
-
+    if(role === 'user'){
+      contentEl.innerHTML = renderMarkdownUserSafe(text);
+    } else {
+      contentEl.innerHTML = renderMarkdownSafe(text);
+    }
   } else if(role === 'assistant'){
     contentEl.innerHTML = '';
   }
   bubble.appendChild(contentEl);
-
 
   if(role === 'assistant' && msg){
     appendMsgMeta(bubble, msg);
@@ -210,7 +217,6 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
   return { wrap, msgEl, bubble, contentEl };
 }
 
-// ← NEW: пробрасываем idx
 function appendMessageElToFrag(frag, role, text, files, fileContents, msg, idx){
   const { wrap } = buildMessageEl(role, text, files, fileContents, msg, idx);
   frag.appendChild(wrap);
@@ -222,6 +228,9 @@ function appendMessageEl(role, text, files, fileContents, scroll){
 
   if(text) lazyHighlightAllIn(contentEl);
   if(scroll) scrollToBottomStable();
+  
+  // --- Проверяем, не нужно ли добавить кнопку для только что отправленного сообщения ---
+  initExpandButtons();
 
   return { msgEl, bubble, contentEl };
 }
@@ -253,11 +262,15 @@ if($messages){
   let _lastScrollTop = $messages.scrollTop;
 
   $messages.addEventListener('scroll', () => {
-    if(isProgrammaticScroll) {
-      _lastScrollTop = $messages.scrollTop;
+    const cur = $messages.scrollTop;
+
+    // Первое scroll-событие после программного скролла — пропускаем и снимаем флаг
+    if(isProgrammaticScroll){
+      isProgrammaticScroll = false;
+      _lastScrollTop = cur;
       return;
     }
-    const cur = $messages.scrollTop;
+
     const wentUp = cur < _lastScrollTop - 2;
     if (wentUp) {
       autoScroll = false;
@@ -266,16 +279,6 @@ if($messages){
     }
     _lastScrollTop = cur;
     updateScrollBtn();
-  }, { passive: true });
-
-  // Колесо мыши вверх — мгновенно отпускаем автоскролл
-  $messages.addEventListener('wheel', (e) => {
-    if (e.deltaY < 0) autoScroll = false;
-  }, { passive: true });
-
-  // Тач: свайп вверх (палец вниз по экрану => скролл вверх)
-  $messages.addEventListener('touchmove', () => {
-    if (!isNearBottom(80)) autoScroll = false;
   }, { passive: true });
 }
 
@@ -312,8 +315,7 @@ function updateHeader(){
 }
 
 // ============================================================
-// ← NEW: COPY MESSAGE — копирование текста сообщения (стиль DeepSeek)
-// Один делегированный обработчик на весь документ
+// COPY MESSAGE — копирование текста сообщения (стиль DeepSeek)
 // ============================================================
 (function setupMessageCopy(){
   const CHECK_ICON = `
@@ -328,7 +330,6 @@ function updateHeader(){
     const msgEl = btn.closest('.msg');
     if(!msgEl) return;
 
-    // 1) Приоритет — исходный markdown из state (по data-idx)
     let text = '';
     const idx = msgEl.dataset.idx !== undefined ? parseInt(msgEl.dataset.idx, 10) : NaN;
     try {
@@ -338,7 +339,6 @@ function updateHeader(){
       }
     } catch(_) { /* ignore */ }
 
-    // 2) Fallback — видимый текст из .content
     if(!text){
       const contentEl = msgEl.querySelector('.content');
       if(contentEl){
@@ -348,7 +348,6 @@ function updateHeader(){
 
     if(!text) return;
 
-    // 3) Копирование
     try {
       if(navigator.clipboard && navigator.clipboard.writeText){
         await navigator.clipboard.writeText(text);
@@ -363,7 +362,6 @@ function updateHeader(){
         document.body.removeChild(ta);
       }
 
-      // 4) Обратная связь — галочка на 1.4 сек
       const prevHTML  = btn.innerHTML;
       const prevTitle = btn.getAttribute('title');
       btn.innerHTML = CHECK_ICON;
@@ -382,33 +380,30 @@ function updateHeader(){
     }
   });
 })();
-// ← /NEW
-let _scrollTimers = [];
+
+// ============================================================
+// ПЛАВНЫЙ СКРОЛЛ ВНИЗ
+// Один rAF на вызов, без «догоняющих» таймеров.
+// isProgrammaticScroll сбрасывается в первом scroll-событии.
+// ============================================================
+let _scrollRafPending = false;
 
 function scrollToBottomStable(force){
   const el = $messages;
   if(!el) return;
-  
-  // Если не принудительно и пользователь прокрутил вверх — не скроллим
-  if(!force && typeof autoScroll !== 'undefined' && !autoScroll) return;
+  if(!force && !autoScroll) return;
 
-  // Отменяем предыдущие отложенные скроллы, чтобы они не «дёргали» вниз
-  _scrollTimers.forEach(t => clearTimeout(t));
-  _scrollTimers = [];
+  if(_scrollRafPending) return;
+  _scrollRafPending = true;
 
-  const toEnd = () => { el.scrollTop = el.scrollHeight; };
+  isProgrammaticScroll = true;
+
   requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      if(!force && typeof autoScroll !== 'undefined' && !autoScroll) return;
-      toEnd();
-      _scrollTimers.push(setTimeout(() => {
-        if(!force && typeof autoScroll !== 'undefined' && !autoScroll) return;
-        toEnd();
-      }, 80));
-      _scrollTimers.push(setTimeout(() => {
-        if(!force && typeof autoScroll !== 'undefined' && !autoScroll) return;
-        toEnd();
-      }, 300));
-    });
+    _scrollRafPending = false;
+    if(!force && !autoScroll){
+      isProgrammaticScroll = false;
+      return;
+    }
+    el.scrollTop = el.scrollHeight;
   });
 }

@@ -86,6 +86,50 @@
   word-wrap: break-word;
   white-space: pre-wrap;
   font-weight: 400;
+  
+  /* --- Сворачивание длинных сообщений --- */
+  max-height: 300px;
+  overflow: hidden;
+  position: relative;
+  transition: max-height .3s ease;
+}
+
+/* Развернутое состояние */
+.msg.user-msg .bubble.expanded{
+  max-height: none;
+}
+
+/* Градиент внизу, чтобы было видно, что текст обрезан */
+.msg.user-msg .bubble::after{
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, transparent, var(--bg-user));
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .3s;
+}
+.msg.user-msg .bubble.expanded::after{
+  opacity: 0;
+}
+
+/* Кнопка "Показать полностью" / "Свернуть" */
+.expand-btn{
+  display: block;
+  margin: 4px 0 0 0;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-btn);
+  color: var(--text-mute);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.expand-btn:hover{
+  background: var(--bg-elev-2);
+  color: var(--text);
 }
 
 /* Вложения в user-сообщении — светлый вариант */

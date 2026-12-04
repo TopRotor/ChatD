@@ -8,9 +8,11 @@
    ============================================================ */
 #scrollDownBtn{
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 96px;
+  right: 24px; /* Прижали к правому краю (отступ 24px) */
+  left: auto;  /* Сбросили left, чтобы не было конфликта */
+  /* Магия: 100% от высоты #main, отступаем 12px вверх */
+  bottom: calc(100% + 12px); 
+  transform: none; /* Убрали сдвиг на половину ширины */
   width: 36px;
   height: 36px;
   border-radius: 50%;
