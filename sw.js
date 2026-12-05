@@ -3,7 +3,7 @@
 // Стратегия: cache-first для локальных и CDN, network-only для API
 // ============================================================
 
-const CACHE_NAME = 'chatd-v0.9.7';
+const CACHE_NAME = 'chatd-v0.9.8';
 
 // Локальные файлы, которые кэшируем при установке
 const CORE_ASSETS = [
@@ -49,7 +49,11 @@ const CORE_ASSETS = [
   './js/7-chats-core.js',
   './js/8-sidebar.js',
   './js/9-messages.js',
-  './js/10-composer.js',
+  './js/10a-composer-context.js',
+'./js/10b-composer-files.js',
+'./js/10c-composer-ui.js',
+'./js/10d-composer-send.js',
+'./js/10e-composer-continue.js',
   './js/11-modals.js',
   './js/12-payments.js',
   './js/13-import-export.js',

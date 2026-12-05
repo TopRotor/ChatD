@@ -76,3 +76,29 @@
   background: var(--bg-elev-2);
   border-color: var(--accent);
 }
+.msg-continue-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-mute, #888);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  vertical-align: middle;
+}
+.msg-continue-btn:hover {
+  background: var(--bg-hover, rgba(255,255,255,.06));
+  color: var(--text, #eee);
+  border-color: var(--border, #444);
+}
+.msg-continue-btn:active {
+  transform: scale(0.98);
+}
+/* Делаем иконку внутри кнопки чуть меньше, чтобы вписалась в строку */
+.msg-continue-btn .icon {
+  width: 14px;
+  height: 14px;
+}

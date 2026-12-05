@@ -83,15 +83,23 @@ async function refreshBalance(){
 }
 
 /* ---------- Мета после сообщения (usage + cost) + троттлинг баланса ---------- */
+/* ---------- Мета после сообщения (usage + cost) + кнопка «Продолжить» ---------- */
 function appendMsgMeta(bubble, msg){
   if(!bubble || !msg) return;
   if(bubble.querySelector('.msg-meta')) return;
   const chat = getActiveChat();
   if(chat && chat.context && chat.context.showUsage === false) return;
+
   const u = msg.usage;
-  if(!u && !msg.cost) return;
+  const needsContinue = (typeof canContinueMessage === 'function') && canContinueMessage(msg);
+
+  // если ни usage, ни cost, ни «продолжить» — мета не нужна
+  if(!u && !msg.cost && !needsContinue) return;
+
   const meta = document.createElement('div');
   meta.className = 'msg-meta';
+
+  // 1) usage / cost
   const parts = [];
   if(u){
     parts.push('↑ ' + (u.prompt_tokens||0));
@@ -99,7 +107,49 @@ function appendMsgMeta(bubble, msg){
     if(u.total_tokens) parts.push('∑ ' + u.total_tokens);
   }
   if(msg.cost) parts.push(fmtUsd(msg.cost));
-  meta.textContent = parts.join('  ·  ');
+
+  if(parts.length){
+    const span = document.createElement('span');
+    span.className = 'msg-meta-usage';
+    span.textContent = parts.join('  ·  ');
+    meta.appendChild(span);
+  }
+
+  // 2) кнопка «Продолжить» для оборванных ответов
+  if(needsContinue && chat && Array.isArray(chat.messages)){
+    let idx = chat.messages.indexOf(msg);
+
+    // fallback: если msg — «живой» объект, ещё не попавший в массив (маловероятно)
+    if(idx < 0 && bubble.dataset && bubble.dataset.idx !== undefined){
+      const parsed = Number(bubble.dataset.idx);
+      if(Number.isInteger(parsed) && parsed >= 0) idx = parsed;
+    }
+
+    if(Number.isInteger(idx) && idx >= 0){
+  const contBtn = document.createElement('button');
+  contBtn.className = 'msg-continue-btn';
+  contBtn.type = 'button';
+  contBtn.title = 'Продолжить генерацию';
+  // Иконка "play/continue" + текст
+  contBtn.innerHTML = `
+    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;margin-right:4px;">
+      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+    </svg>
+    <span>continue</span>
+  `;
+  contBtn.dataset.chatId   = chat.id;
+  contBtn.dataset.msgIndex = idx;
+  
+  if(parts.length){
+    const sep = document.createElement('span');
+    sep.className = 'msg-meta-sep';
+    sep.textContent = '  ·  ';
+    meta.appendChild(sep);
+  }
+  meta.appendChild(contBtn);
+}
+  }
+
   bubble.appendChild(meta);
 }
 
